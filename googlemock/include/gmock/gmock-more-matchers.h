@@ -217,6 +217,7 @@ namespace testing
     // and false.
     MATCHER(IsTrue, negation ? "is false" : "is true")
     {
+        [[maybe_unused]] MatchResultListener* const unused_listener{ result_listener };
         return static_cast<bool>(arg);
     }
 
@@ -226,6 +227,7 @@ namespace testing
     // and false.
     MATCHER(IsFalse, negation ? "is true" : "is false")
     {
+        [[maybe_unused]] MatchResultListener* const unused_listener{ result_listener };
         return !static_cast<bool>(arg);
     }
 

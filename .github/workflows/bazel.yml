@@ -91,6 +91,12 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Select Clang
+        if: ${{ inputs.toolchain == 'libstdc++' }}
+        run: |
+          echo "CC=clang" >> "$GITHUB_ENV"
+          echo "CXX=clang++" >> "$GITHUB_ENV"
+
       - name: Setup continuous run
         if: ${{ github.event_name == 'schedule' }}
         # Force tests to run on scheduled runs.

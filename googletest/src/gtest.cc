@@ -448,8 +448,6 @@ namespace testing
     namespace internal
     {
 
-        const std::uint32_t Random::kMaxRange;
-
         // Generates a random number from [0, range), using a Linear
         // Congruential Generator (LCG).  Crashes if 'range' is 0 or greater
         // than kMaxRange.
