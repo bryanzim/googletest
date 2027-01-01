@@ -27,21 +27,26 @@
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-#include <iostream>
-
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
+
+#ifdef GTEST_OS_WINDOWS_MOBILE
+#include <tchar.h> // NOLINT
+#endif
+
+#include <iostream>
 
 #if defined(GTEST_OS_ESP8266) || defined(GTEST_OS_ESP32) || \
     (defined(GTEST_OS_NRF52) && defined(ARDUINO))
 #ifdef GTEST_OS_ESP8266
 extern "C" {
 #endif
-void setup() {
-  // Since Google Mock depends on Google Test, InitGoogleMock() is
-  // also responsible for initializing Google Test.  Therefore there's
-  // no need for calling testing::InitGoogleTest() separately.
-  testing::InitGoogleMock();
+void setup()
+{
+    // Since Google Mock depends on Google Test, InitGoogleMock() is
+    // also responsible for initializing Google Test.  Therefore there's
+    // no need for calling testing::InitGoogleTest() separately.
+    testing::InitGoogleMock();
 }
 void loop() { RUN_ALL_TESTS(); }
 #ifdef GTEST_OS_ESP8266
@@ -57,17 +62,17 @@ void loop() { RUN_ALL_TESTS(); }
 // https://web.archive.org/web/20170912203238/connect.microsoft.com/VisualStudio/feedback/details/394464/wmain-link-error-in-the-static-library
 // // NOLINT
 #ifdef GTEST_OS_WINDOWS_MOBILE
-#include <tchar.h>  // NOLINT
-
-GTEST_API_ int _tmain(int argc, TCHAR** argv) {
+GTEST_API_ int _tmain(int argc, TCHAR** argv)
+{
 #else
-GTEST_API_ int main(int argc, char** argv) {
-#endif  // GTEST_OS_WINDOWS_MOBILE
-  std::cout << "Running main() from gmock_main.cc\n";
-  // Since Google Mock depends on Google Test, InitGoogleMock() is
-  // also responsible for initializing Google Test.  Therefore there's
-  // no need for calling testing::InitGoogleTest() separately.
-  testing::InitGoogleMock(&argc, argv);
-  return RUN_ALL_TESTS();
+GTEST_API_ int main(int argc, char** argv)
+{
+#endif // GTEST_OS_WINDOWS_MOBILE
+    std::cout << "Running main() from gmock_main.cc\n";
+    // Since Google Mock depends on Google Test, InitGoogleMock() is
+    // also responsible for initializing Google Test.  Therefore there's
+    // no need for calling testing::InitGoogleTest() separately.
+    testing::InitGoogleMock(&argc, argv);
+    return RUN_ALL_TESTS();
 }
 #endif

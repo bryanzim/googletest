@@ -102,7 +102,7 @@ TYPED_TEST(FooTest, HasPropertyA) { ... }
 //   };
 //   TYPED_TEST_SUITE(FooTest, MyTypes, MyTypeNames);
 
-#endif  // 0
+#endif // 0
 
 // Type-parameterized tests are abstract test patterns parameterized
 // by a type.  Compared with typed tests, type-parameterized tests
@@ -169,7 +169,7 @@ INSTANTIATE_TYPED_TEST_SUITE_P(My, FooTest, MyTypes);
 // generate custom names.
 //   INSTANTIATE_TYPED_TEST_SUITE_P(My, FooTest, MyTypes, MyTypeNames);
 
-#endif  // 0
+#endif // 0
 
 #include "gtest/internal/gtest-internal.h"
 #include "gtest/internal/gtest-port.h"
@@ -186,49 +186,50 @@ INSTANTIATE_TYPED_TEST_SUITE_P(My, FooTest, MyTypes);
 // Expands to the name of the typedef for the NameGenerator, responsible for
 // creating the suffixes of the name.
 #define GTEST_NAME_GENERATOR_(TestSuiteName) \
-  gtest_type_params_##TestSuiteName##_NameGenerator
+    gtest_type_params_##TestSuiteName##_NameGenerator
 
-#define TYPED_TEST_SUITE(CaseName, Types, ...)                          \
-  typedef ::testing::internal::GenerateTypeList<Types>::type            \
-      GTEST_TYPE_PARAMS_(CaseName);                                     \
-  typedef ::testing::internal::NameGeneratorSelector<__VA_ARGS__>::type \
-  GTEST_NAME_GENERATOR_(CaseName)
+#define TYPED_TEST_SUITE(CaseName, Types, ...)                       \
+    using GTEST_TYPE_PARAMS_(CaseName) =                             \
+        typename ::testing::internal::GenerateTypeList<Types>::type; \
+    using GTEST_NAME_GENERATOR_(CaseName) =                          \
+        typename ::testing::internal::NameGeneratorSelector<__VA_ARGS__>::type
 
-#define TYPED_TEST(CaseName, TestName)                                        \
-  static_assert(sizeof(GTEST_STRINGIFY_(TestName)) > 1,                       \
-                "test-name must not be empty");                               \
-  template <typename gtest_TypeParam_>                                        \
-  class GTEST_TEST_CLASS_NAME_(CaseName, TestName)                            \
-      : public CaseName<gtest_TypeParam_> {                                   \
-   private:                                                                   \
-    typedef CaseName<gtest_TypeParam_> TestFixture;                           \
-    typedef gtest_TypeParam_ TypeParam;                                       \
-    void TestBody() override;                                                 \
-  };                                                                          \
-  [[maybe_unused]] static bool gtest_##CaseName##_##TestName##_registered_ =  \
-      ::testing::internal::TypeParameterizedTest<                             \
-          CaseName,                                                           \
-          ::testing::internal::TemplateSel<GTEST_TEST_CLASS_NAME_(CaseName,   \
-                                                                  TestName)>, \
-          GTEST_TYPE_PARAMS_(                                                 \
-              CaseName)>::Register("",                                        \
-                                   ::testing::internal::CodeLocation(         \
-                                       __FILE__, __LINE__),                   \
-                                   GTEST_STRINGIFY_(CaseName),                \
-                                   GTEST_STRINGIFY_(TestName), 0,             \
-                                   ::testing::internal::GenerateNames<        \
-                                       GTEST_NAME_GENERATOR_(CaseName),       \
-                                       GTEST_TYPE_PARAMS_(CaseName)>());      \
-  template <typename gtest_TypeParam_>                                        \
-  void GTEST_TEST_CLASS_NAME_(CaseName,                                       \
-                              TestName)<gtest_TypeParam_>::TestBody()
+#define TYPED_TEST(CaseName, TestName)                                          \
+    static_assert(sizeof(GTEST_STRINGIFY_(TestName)) > 1,                       \
+                  "test-name must not be empty");                               \
+    template <typename gtest_TypeParam_>                                        \
+    class GTEST_TEST_CLASS_NAME_(CaseName, TestName)                            \
+        : public CaseName<gtest_TypeParam_>                                     \
+    {                                                                           \
+    private:                                                                    \
+        using TestFixture = CaseName<gtest_TypeParam_>;                         \
+        using TypeParam = gtest_TypeParam_;                                     \
+        void TestBody() override;                                               \
+    };                                                                          \
+    [[maybe_unused]] static bool gtest_##CaseName##_##TestName##_registered_ =  \
+        ::testing::internal::TypeParameterizedTest<                             \
+            CaseName,                                                           \
+            ::testing::internal::TemplateSel<GTEST_TEST_CLASS_NAME_(CaseName,   \
+                                                                    TestName)>, \
+            GTEST_TYPE_PARAMS_(                                                 \
+                CaseName)>::Register("",                                        \
+                                     ::testing::internal::CodeLocation(         \
+                                         __FILE__, __LINE__),                   \
+                                     GTEST_STRINGIFY_(CaseName),                \
+                                     GTEST_STRINGIFY_(TestName), 0,             \
+                                     ::testing::internal::GenerateNames<        \
+                                         GTEST_NAME_GENERATOR_(CaseName),       \
+                                         GTEST_TYPE_PARAMS_(CaseName)>());      \
+    template <typename gtest_TypeParam_>                                        \
+    void GTEST_TEST_CLASS_NAME_(CaseName,                                       \
+                                TestName)<gtest_TypeParam_>::TestBody()
 
 // Legacy API is deprecated but still available
 #ifndef GTEST_REMOVE_LEGACY_TEST_CASEAPI_
-#define TYPED_TEST_CASE                                                \
-  static_assert(::testing::internal::TypedTestCaseIsDeprecated(), ""); \
-  TYPED_TEST_SUITE
-#endif  // GTEST_REMOVE_LEGACY_TEST_CASEAPI_
+#define TYPED_TEST_CASE                                                  \
+    static_assert(::testing::internal::TypedTestCaseIsDeprecated(), ""); \
+    TYPED_TEST_SUITE
+#endif // GTEST_REMOVE_LEGACY_TEST_CASEAPI_
 
 // Implements type-parameterized tests.
 
@@ -244,14 +245,14 @@ INSTANTIATE_TYPED_TEST_SUITE_P(My, FooTest, MyTypes);
 // Expands to the name of the variable used to remember the names of
 // the defined tests in the given test suite.
 #define GTEST_TYPED_TEST_SUITE_P_STATE_(TestSuiteName) \
-  gtest_typed_test_suite_p_state_##TestSuiteName##_
+    gtest_typed_test_suite_p_state_##TestSuiteName##_
 
 // INTERNAL IMPLEMENTATION - DO NOT USE IN USER CODE DIRECTLY.
 //
 // Expands to the name of the variable used to remember the names of
 // the registered tests in the given test suite.
 #define GTEST_REGISTERED_TEST_NAMES_(TestSuiteName) \
-  gtest_registered_test_names_##TestSuiteName##_
+    gtest_registered_test_names_##TestSuiteName##_
 
 // The variables defined in the type-parameterized test macros are
 // static as typically these macros are used in a .h file that can be
@@ -259,78 +260,81 @@ INSTANTIATE_TYPED_TEST_SUITE_P(My, FooTest, MyTypes);
 // Marked [[maybe_unused]] because TypedTestSuitePState is
 // constexpr-constructible and trivially destructible, so an uninstantiated
 // suite would otherwise trigger -Wunused-variable.
-#define TYPED_TEST_SUITE_P(SuiteName)                               \
-  [[maybe_unused]] static ::testing::internal::TypedTestSuitePState \
-  GTEST_TYPED_TEST_SUITE_P_STATE_(SuiteName)
+#define TYPED_TEST_SUITE_P(SuiteName)                                 \
+    [[maybe_unused]] static ::testing::internal::TypedTestSuitePState \
+    GTEST_TYPED_TEST_SUITE_P_STATE_(SuiteName)
 
 // Legacy API is deprecated but still available
 #ifndef GTEST_REMOVE_LEGACY_TEST_CASEAPI_
-#define TYPED_TEST_CASE_P                                                 \
-  static_assert(::testing::internal::TypedTestCase_P_IsDeprecated(), ""); \
-  TYPED_TEST_SUITE_P
-#endif  // GTEST_REMOVE_LEGACY_TEST_CASEAPI_
+#define TYPED_TEST_CASE_P                                                   \
+    static_assert(::testing::internal::TypedTestCase_P_IsDeprecated(), ""); \
+    TYPED_TEST_SUITE_P
+#endif // GTEST_REMOVE_LEGACY_TEST_CASEAPI_
 
-#define TYPED_TEST_P(SuiteName, TestName)                                     \
-  namespace GTEST_SUITE_NAMESPACE_(SuiteName) {                               \
-  template <typename gtest_TypeParam_>                                        \
-  class TestName : public SuiteName<gtest_TypeParam_> {                       \
-   private:                                                                   \
-    typedef SuiteName<gtest_TypeParam_> TestFixture;                          \
-    typedef gtest_TypeParam_ TypeParam;                                       \
-    void TestBody() override;                                                 \
-  };                                                                          \
-  static ::testing::internal::TypedTestSuitePState::RegisteredTest            \
-      gtest_##TestName##_registered_test_ = {GTEST_STRINGIFY_(TestName),      \
-                                             __FILE__, __LINE__, nullptr};    \
-  [[maybe_unused]] static bool gtest_##TestName##_defined_ =                  \
-      GTEST_TYPED_TEST_SUITE_P_STATE_(SuiteName).AddTest(                     \
-          &gtest_##TestName##_registered_test_, GTEST_STRINGIFY_(SuiteName)); \
-  }                                                                           \
-  template <typename gtest_TypeParam_>                                        \
-  void GTEST_SUITE_NAMESPACE_(                                                \
-      SuiteName)::TestName<gtest_TypeParam_>::TestBody()
+#define TYPED_TEST_P(SuiteName, TestName)                                           \
+    namespace GTEST_SUITE_NAMESPACE_(SuiteName)                                     \
+    {                                                                               \
+        template <typename gtest_TypeParam_>                                        \
+        class TestName : public SuiteName<gtest_TypeParam_>                         \
+        {                                                                           \
+        private:                                                                    \
+            using TestFixture = SuiteName<gtest_TypeParam_>;                        \
+            using TypeParam = gtest_TypeParam_;                                     \
+            void TestBody() override;                                               \
+        };                                                                          \
+        static ::testing::internal::TypedTestSuitePState::RegisteredTest            \
+            gtest_##TestName##_registered_test_ = { GTEST_STRINGIFY_(TestName),     \
+                                                    __FILE__, __LINE__, nullptr };  \
+        [[maybe_unused]] static bool gtest_##TestName##_defined_ =                  \
+            GTEST_TYPED_TEST_SUITE_P_STATE_(SuiteName).AddTest(                     \
+                &gtest_##TestName##_registered_test_, GTEST_STRINGIFY_(SuiteName)); \
+    }                                                                               \
+    template <typename gtest_TypeParam_>                                            \
+    void GTEST_SUITE_NAMESPACE_(                                                    \
+        SuiteName)::TestName<gtest_TypeParam_>::TestBody()
 
 // Note: this won't work correctly if the trailing arguments are macros.
-#define REGISTER_TYPED_TEST_SUITE_P(SuiteName, ...)                         \
-  namespace GTEST_SUITE_NAMESPACE_(SuiteName) {                             \
-  typedef ::testing::internal::Templates<__VA_ARGS__> gtest_AllTests_;      \
-  }                                                                         \
-  [[maybe_unused]] static const char* const GTEST_REGISTERED_TEST_NAMES_(   \
-      SuiteName) =                                                          \
-      GTEST_TYPED_TEST_SUITE_P_STATE_(SuiteName).VerifyRegisteredTestNames( \
-          GTEST_STRINGIFY_(SuiteName), __FILE__, __LINE__, #__VA_ARGS__)
+#define REGISTER_TYPED_TEST_SUITE_P(SuiteName, ...)                           \
+    namespace GTEST_SUITE_NAMESPACE_(SuiteName)                               \
+    {                                                                         \
+        using gtest_AllTests_ = ::testing::internal::Templates<__VA_ARGS__>;  \
+    }                                                                         \
+    [[maybe_unused]] static const char* const GTEST_REGISTERED_TEST_NAMES_(   \
+        SuiteName) =                                                          \
+        GTEST_TYPED_TEST_SUITE_P_STATE_(SuiteName).VerifyRegisteredTestNames( \
+            GTEST_STRINGIFY_(SuiteName), __FILE__, __LINE__, #__VA_ARGS__)
 
 // Legacy API is deprecated but still available
 #ifndef GTEST_REMOVE_LEGACY_TEST_CASEAPI_
-#define REGISTER_TYPED_TEST_CASE_P                                           \
-  static_assert(::testing::internal::RegisterTypedTestCase_P_IsDeprecated(), \
-                "");                                                         \
-  REGISTER_TYPED_TEST_SUITE_P
-#endif  // GTEST_REMOVE_LEGACY_TEST_CASEAPI_
+#define REGISTER_TYPED_TEST_CASE_P                                             \
+    static_assert(::testing::internal::RegisterTypedTestCase_P_IsDeprecated(), \
+                  "");                                                         \
+    REGISTER_TYPED_TEST_SUITE_P
+#endif // GTEST_REMOVE_LEGACY_TEST_CASEAPI_
 
-#define INSTANTIATE_TYPED_TEST_SUITE_P(Prefix, SuiteName, Types, ...)     \
-  static_assert(sizeof(GTEST_STRINGIFY_(Prefix)) > 1,                     \
-                "test-suit-prefix must not be empty");                    \
-  [[maybe_unused]] static bool gtest_##Prefix##_##SuiteName =             \
-      ::testing::internal::TypeParameterizedTestSuite<                    \
-          SuiteName, GTEST_SUITE_NAMESPACE_(SuiteName)::gtest_AllTests_,  \
-          ::testing::internal::GenerateTypeList<Types>::type>::           \
-          Register(GTEST_STRINGIFY_(Prefix),                              \
-                   ::testing::internal::CodeLocation(__FILE__, __LINE__), \
-                   &GTEST_TYPED_TEST_SUITE_P_STATE_(SuiteName),           \
-                   GTEST_STRINGIFY_(SuiteName),                           \
-                   GTEST_REGISTERED_TEST_NAMES_(SuiteName),               \
-                   ::testing::internal::GenerateNames<                    \
-                       ::testing::internal::NameGeneratorSelector<        \
-                           __VA_ARGS__>::type,                            \
-                       ::testing::internal::GenerateTypeList<Types>::type>())
+#define INSTANTIATE_TYPED_TEST_SUITE_P(Prefix, SuiteName, Types, ...)       \
+    static_assert(sizeof(GTEST_STRINGIFY_(Prefix)) > 1,                     \
+                  "test-suit-prefix must not be empty");                    \
+    [[maybe_unused]] static bool gtest_##Prefix##_##SuiteName =             \
+        ::testing::internal::TypeParameterizedTestSuite<                    \
+            SuiteName, GTEST_SUITE_NAMESPACE_(SuiteName)::gtest_AllTests_,  \
+            ::testing::internal::GenerateTypeList<Types>::type>::           \
+            Register(GTEST_STRINGIFY_(Prefix),                              \
+                     ::testing::internal::CodeLocation(__FILE__, __LINE__), \
+                     &GTEST_TYPED_TEST_SUITE_P_STATE_(SuiteName),           \
+                     GTEST_STRINGIFY_(SuiteName),                           \
+                     GTEST_REGISTERED_TEST_NAMES_(SuiteName),               \
+                     ::testing::internal::GenerateNames<                    \
+                         ::testing::internal::NameGeneratorSelector<        \
+                             __VA_ARGS__>::type,                            \
+                         ::testing::internal::GenerateTypeList<Types>::type>())
 
 // Legacy API is deprecated but still available
 #ifndef GTEST_REMOVE_LEGACY_TEST_CASEAPI_
-#define INSTANTIATE_TYPED_TEST_CASE_P                                      \
-  static_assert(                                                           \
-      ::testing::internal::InstantiateTypedTestCase_P_IsDeprecated(), ""); \
-  INSTANTIATE_TYPED_TEST_SUITE_P
-#endif  // GTEST_REMOVE_LEGACY_TEST_CASEAPI_
+#define INSTANTIATE_TYPED_TEST_CASE_P                                        \
+    static_assert(                                                           \
+        ::testing::internal::InstantiateTypedTestCase_P_IsDeprecated(), ""); \
+    INSTANTIATE_TYPED_TEST_SUITE_P
+#endif // GTEST_REMOVE_LEGACY_TEST_CASEAPI_
 
-#endif  // GOOGLETEST_INCLUDE_GTEST_GTEST_TYPED_TEST_H_
+#endif // GOOGLETEST_INCLUDE_GTEST_GTEST_TYPED_TEST_H_

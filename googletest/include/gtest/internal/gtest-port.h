@@ -274,18 +274,17 @@
 // to GCC9.
 #if GTEST_INTERNAL_CPLUSPLUS_LANG >= 202002L || \
     GTEST_INTERNAL_HAS_INCLUDE(<version>)
-#include <version>  // C++20 or <version> support.
+#include <version> // C++20 or <version> support.
 #else
-#include <ciso646>  // Pre-C++20
+#include <ciso646> // Pre-C++20
 #endif
 
-#include <ctype.h>   // for isspace, etc
-#include <stddef.h>  // for ptrdiff_t
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
+#include <cctype> // for isspace, etc
 #include <cerrno>
+#include <cstddef> // for ptrdiff_t
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
 // #include <condition_variable>  // Guarded by GTEST_IS_THREADSAFE below
 #include <cstdint>
 #include <iostream>
@@ -303,7 +302,7 @@
 #ifndef _WIN32_WCE
 #include <sys/stat.h>
 #include <sys/types.h>
-#endif  // !_WIN32_WCE
+#endif // !_WIN32_WCE
 
 #if defined __APPLE__
 #include <AvailabilityMacros.h>
@@ -322,7 +321,7 @@
 #endif
 
 #if defined(GTEST_HAS_ABSL) && !defined(GTEST_NO_ABSL_FLAGS)
-#define GTEST_INTERNAL_HAS_ABSL_FLAGS  // Used only in this file.
+#define GTEST_INTERNAL_HAS_ABSL_FLAGS // Used only in this file.
 #include "absl/flags/declare.h"
 #include "absl/flags/flag.h"
 #include "absl/flags/reflection.h"
@@ -335,11 +334,11 @@
 #define GTEST_FLAG_PREFIX_UPPER_ "GTEST_"
 #define GTEST_NAME_ "Google Test"
 #define GTEST_PROJECT_URL_ "https://github.com/google/googletest/"
-#endif  // !defined(GTEST_DEV_EMAIL_)
+#endif // !defined(GTEST_DEV_EMAIL_)
 
 #if !defined(GTEST_INIT_GOOGLE_TEST_NAME_)
 #define GTEST_INIT_GOOGLE_TEST_NAME_ "testing::InitGoogleTest"
-#endif  // !defined(GTEST_INIT_GOOGLE_TEST_NAME_)
+#endif // !defined(GTEST_INIT_GOOGLE_TEST_NAME_)
 
 // Macros for disabling Microsoft Visual C++ warnings.
 //
@@ -348,7 +347,7 @@
 //   GTEST_DISABLE_MSC_WARNINGS_POP_()
 #if defined(_MSC_VER)
 #define GTEST_DISABLE_MSC_WARNINGS_PUSH_(warnings) \
-  __pragma(warning(push)) __pragma(warning(disable : warnings))
+    __pragma(warning(push)) __pragma(warning(disable : warnings))
 #define GTEST_DISABLE_MSC_WARNINGS_POP_() __pragma(warning(pop))
 #else
 // Not all compilers are MSVC
@@ -358,15 +357,15 @@
 
 // Pragmas to disable function deprecation warnings.
 #if defined(__clang__)
-#define GTEST_DISABLE_DEPRECATED_PUSH_()                                \
-  _Pragma("clang diagnostic push")                                      \
-      _Pragma("clang diagnostic ignored \"-Wdeprecated-declarations\"") \
-          _Pragma("clang diagnostic ignored \"-Wdeprecated-implementations\"")
+#define GTEST_DISABLE_DEPRECATED_PUSH_()                                  \
+    _Pragma("clang diagnostic push")                                      \
+        _Pragma("clang diagnostic ignored \"-Wdeprecated-declarations\"") \
+            _Pragma("clang diagnostic ignored \"-Wdeprecated-implementations\"")
 #define GTEST_DISABLE_DEPRECATED_POP_() _Pragma("clang diagnostic pop")
 #elif defined(__GNUC__)
 #define GTEST_DISABLE_DEPRECATED_PUSH_() \
-  _Pragma("GCC diagnostic push")         \
-      _Pragma("GCC diagnostic ignored \"-Wdeprecated-declarations\"")
+    _Pragma("GCC diagnostic push")       \
+        _Pragma("GCC diagnostic ignored \"-Wdeprecated-declarations\"")
 #define GTEST_DISABLE_DEPRECATED_POP_() _Pragma("GCC diagnostic pop")
 #elif defined(_MSC_VER)
 #define GTEST_DISABLE_DEPRECATED_PUSH_() GTEST_DISABLE_MSC_WARNINGS_PUSH_(4996)
@@ -388,12 +387,12 @@
 #if defined(GTEST_OS_WINDOWS_MINGW) && !defined(__MINGW64_VERSION_MAJOR)
 // MinGW defined _CRITICAL_SECTION and _RTL_CRITICAL_SECTION as two
 // separate (equivalent) structs, instead of using typedef
-typedef struct _CRITICAL_SECTION GTEST_CRITICAL_SECTION;
+using GTEST_CRITICAL_SECTION = struct _CRITICAL_SECTION;
 #else
 // Assume CRITICAL_SECTION is a typedef of _RTL_CRITICAL_SECTION.
 // This assumption is verified by
 // WindowsTypesTest.CRITICAL_SECTIONIs_RTL_CRITICAL_SECTION.
-typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
+using GTEST_CRITICAL_SECTION = struct _RTL_CRITICAL_SECTION;
 #endif
 #elif defined(GTEST_OS_XTENSA)
 #include <unistd.h>
@@ -404,12 +403,13 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 // is not the case, we need to include headers that provide the functions
 // mentioned above.
 #include <strings.h>
+
 #include <unistd.h>
-#endif  // GTEST_OS_WINDOWS
+#endif // GTEST_OS_WINDOWS
 
 #ifdef GTEST_OS_LINUX_ANDROID
 // Used to define __ANDROID_API__ matching the target NDK API level.
-#include <android/api-level.h>  // NOLINT
+#include <android/api-level.h> // NOLINT
 #endif
 
 // Defines this to true if and only if Google Test can use POSIX regular
@@ -425,7 +425,7 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 #else
 #define GTEST_HAS_POSIX_RE 0
 #endif
-#endif  // GTEST_OS_LINUX_ANDROID
+#endif // GTEST_OS_LINUX_ANDROID
 #endif
 
 // Select the regular expression implementation.
@@ -435,11 +435,11 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 #include "re2/re2.h"
 #define GTEST_USES_RE2 1
 #elif GTEST_HAS_POSIX_RE
-#include <regex.h>  // NOLINT
+#include <regex.h> // NOLINT
 #define GTEST_USES_POSIX_RE 1
 #else
 // Use std::regex from the C++ standard library.
-#include <regex>  // NOLINT
+#include <regex> // NOLINT
 #define GTEST_USES_STD_RE 1
 #endif
 
@@ -470,8 +470,8 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 // For other compilers, we assume exceptions are disabled to be
 // conservative.
 #define GTEST_HAS_EXCEPTIONS 0
-#endif  // defined(_MSC_VER) && defined(_CPPUNWIND)
-#endif  // GTEST_HAS_EXCEPTIONS
+#endif // defined(_MSC_VER) && defined(_CPPUNWIND)
+#endif // GTEST_HAS_EXCEPTIONS
 
 // MSVC either defines wchar_t as a typedef of unsigned short, or as a native
 // type (in which case, it defines _NATIVE_WCHAR_T_DEFINED). When wchar_t is a
@@ -553,7 +553,7 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 #ifndef GTEST_HAS_FILE_SYSTEM
 // Most platforms support a file system.
 #define GTEST_HAS_FILE_SYSTEM 1
-#endif  // GTEST_HAS_FILE_SYSTEM
+#endif // GTEST_HAS_FILE_SYSTEM
 
 // Determines whether RTTI is available.
 #ifndef GTEST_HAS_RTTI
@@ -562,7 +562,7 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 
 #ifdef _MSC_VER
 
-#ifdef _CPPRTTI  // MSVC defines this macro if and only if RTTI is enabled.
+#ifdef _CPPRTTI // MSVC defines this macro if and only if RTTI is enabled.
 #define GTEST_HAS_RTTI 1
 #else
 #define GTEST_HAS_RTTI 0
@@ -582,10 +582,10 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 #define GTEST_HAS_RTTI 0
 #else
 #define GTEST_HAS_RTTI 1
-#endif  // GTEST_OS_LINUX_ANDROID && __STLPORT_MAJOR && !__EXCEPTIONS
+#endif // GTEST_OS_LINUX_ANDROID && __STLPORT_MAJOR && !__EXCEPTIONS
 #else
 #define GTEST_HAS_RTTI 0
-#endif  // __GXX_RTTI
+#endif // __GXX_RTTI
 
 // Clang defines __GXX_RTTI starting with version 3.0, but its manual recommends
 // using has_feature instead. has_feature(cxx_rtti) is supported since 2.7, the
@@ -599,9 +599,9 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 // For all other compilers, we assume RTTI is enabled.
 #define GTEST_HAS_RTTI 1
 
-#endif  // _MSC_VER
+#endif // _MSC_VER
 
-#endif  // GTEST_HAS_RTTI
+#endif // GTEST_HAS_RTTI
 
 // It's this header's responsibility to #include <typeinfo> when RTTI
 // is enabled.
@@ -629,15 +629,15 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 #else
 #define GTEST_HAS_PTHREAD 0
 #endif
-#endif  // GTEST_HAS_PTHREAD
+#endif // GTEST_HAS_PTHREAD
 
 #if GTEST_HAS_PTHREAD
 // gtest-port.h guarantees to #include <pthread.h> when GTEST_HAS_PTHREAD is
 // true.
-#include <pthread.h>  // NOLINT
+#include <pthread.h> // NOLINT
 
 // For timespec and nanosleep, used below.
-#include <time.h>  // NOLINT
+#include <ctime> // NOLINT
 #endif
 
 // Determines whether clone(2) is supported.
@@ -663,9 +663,9 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 #endif
 #else
 #define GTEST_HAS_CLONE 0
-#endif  // GTEST_OS_LINUX && !defined(__ia64__)
+#endif // GTEST_OS_LINUX && !defined(__ia64__)
 
-#endif  // GTEST_HAS_CLONE
+#endif // GTEST_HAS_CLONE
 
 // Determines whether to support stream redirection. This is used to test
 // output correctness and to implement death tests.
@@ -680,8 +680,8 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 #define GTEST_HAS_STREAM_REDIRECTION 0
 #else
 #define GTEST_HAS_STREAM_REDIRECTION 1
-#endif  // !GTEST_OS_WINDOWS_MOBILE
-#endif  // GTEST_HAS_STREAM_REDIRECTION
+#endif // !GTEST_OS_WINDOWS_MOBILE
+#endif // GTEST_HAS_STREAM_REDIRECTION
 
 // Determines whether to support death tests.
 // pops up a dialog window that cannot be suppressed programmatically.
@@ -699,7 +699,7 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 // Death tests require a file system to work properly.
 #if GTEST_HAS_FILE_SYSTEM
 #define GTEST_HAS_DEATH_TEST 1
-#endif  // GTEST_HAS_FILE_SYSTEM
+#endif // GTEST_HAS_FILE_SYSTEM
 #endif
 
 // Determines whether the Premature Exit file can be created.
@@ -753,9 +753,9 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 #define GTEST_AMBIGUOUS_ELSE_BLOCKER_
 #else
 #define GTEST_AMBIGUOUS_ELSE_BLOCKER_ \
-  switch (0)                          \
-  case 0:                             \
-  default:  // NOLINT
+    switch (0)                        \
+    case 0:                           \
+    default: // NOLINT
 #endif
 
 // GTEST_HAVE_ATTRIBUTE_
@@ -804,10 +804,10 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 // matches the selected implementation. See
 // https://sourceforge.net/p/mingw-w64/wiki2/gnu%20printf/.
 #define GTEST_ATTRIBUTE_PRINTF_(string_index, first_to_check) \
-  __attribute__((format(__MINGW_PRINTF_FORMAT, string_index, first_to_check)))
+    __attribute__((format(__MINGW_PRINTF_FORMAT, string_index, first_to_check)))
 #elif GTEST_HAVE_ATTRIBUTE_(format)
 #define GTEST_ATTRIBUTE_PRINTF_(string_index, first_to_check) \
-  __attribute__((format(printf, string_index, first_to_check)))
+    __attribute__((format(printf, string_index, first_to_check)))
 #else
 #define GTEST_ATTRIBUTE_PRINTF_(string_index, first_to_check)
 #endif
@@ -821,7 +821,7 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 // GTEST_INTENTIONAL_CONST_COND_POP_()
 // }
 #define GTEST_INTENTIONAL_CONST_COND_PUSH_() \
-  GTEST_DISABLE_MSC_WARNINGS_PUSH_(4127)
+    GTEST_DISABLE_MSC_WARNINGS_PUSH_(4127)
 #define GTEST_INTENTIONAL_CONST_COND_POP_() GTEST_DISABLE_MSC_WARNINGS_POP_()
 
 // Determine whether the compiler supports Microsoft's Structured Exception
@@ -837,7 +837,7 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 #define GTEST_HAS_SEH 0
 #endif
 
-#endif  // GTEST_HAS_SEH
+#endif // GTEST_HAS_SEH
 
 #ifndef GTEST_IS_THREADSAFE
 
@@ -848,13 +848,13 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 #define GTEST_IS_THREADSAFE 1
 #endif
 
-#endif  // GTEST_IS_THREADSAFE
+#endif // GTEST_IS_THREADSAFE
 
 #ifdef GTEST_IS_THREADSAFE
 // Some platforms don't support including these threading related headers.
-#include <condition_variable>  // NOLINT
-#include <mutex>               // NOLINT
-#endif                         // GTEST_IS_THREADSAFE
+#include <condition_variable> // NOLINT
+#include <mutex>              // NOLINT
+#endif                        // GTEST_IS_THREADSAFE
 
 // GTEST_API_ qualifies all symbols that must be exported. The definitions below
 // are guarded by #ifndef to give embedders a chance to define GTEST_API_ in
@@ -871,17 +871,17 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 #define GTEST_API_ [[gnu::visibility("default")]]
 #elif GTEST_HAVE_ATTRIBUTE_(visibility)
 #define GTEST_API_ __attribute__((visibility("default")))
-#endif  // _MSC_VER
+#endif // _MSC_VER
 
-#endif  // GTEST_API_
+#endif // GTEST_API_
 
 #ifndef GTEST_API_
 #define GTEST_API_
-#endif  // GTEST_API_
+#endif // GTEST_API_
 
 #ifndef GTEST_DEFAULT_DEATH_TEST_STYLE
 #define GTEST_DEFAULT_DEATH_TEST_STYLE "fast"
-#endif  // GTEST_DEFAULT_DEATH_TEST_STYLE
+#endif // GTEST_DEFAULT_DEATH_TEST_STYLE
 
 #if GTEST_HAVE_ATTRIBUTE_(noinline)
 // Ask the compiler to never inline a given function.
@@ -896,7 +896,7 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 #define GTEST_NO_TAIL_CALL_ __attribute__((disable_tail_calls))
 #elif defined(__GNUC__) && !defined(__NVCOMPILER)
 #define GTEST_NO_TAIL_CALL_ \
-  __attribute__((optimize("no-optimize-sibling-calls")))
+    __attribute__((optimize("no-optimize-sibling-calls")))
 #else
 #define GTEST_NO_TAIL_CALL_
 #endif
@@ -922,7 +922,7 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 // A function level attribute to disable AddressSanitizer instrumentation.
 #if GTEST_HAVE_ATTRIBUTE_(no_sanitize_address)
 #define GTEST_ATTRIBUTE_NO_SANITIZE_ADDRESS_ \
-  __attribute__((no_sanitize_address))
+    __attribute__((no_sanitize_address))
 #else
 #define GTEST_ATTRIBUTE_NO_SANITIZE_ADDRESS_
 #endif
@@ -931,7 +931,7 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 #if GTEST_HAVE_FEATURE_(hwaddress_sanitizer) && \
     GTEST_HAVE_ATTRIBUTE_(no_sanitize)
 #define GTEST_ATTRIBUTE_NO_SANITIZE_HWADDRESS_ \
-  __attribute__((no_sanitize("hwaddress")))
+    __attribute__((no_sanitize("hwaddress")))
 #else
 #define GTEST_ATTRIBUTE_NO_SANITIZE_HWADDRESS_
 #endif
@@ -943,159 +943,174 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 #define GTEST_ATTRIBUTE_NO_SANITIZE_THREAD_
 #endif
 
-namespace testing {
+namespace testing
+{
 
-class Message;
+    class Message;
 
-// Legacy imports for backwards compatibility.
-// New code should use std:: names directly.
-using std::get;
-using std::make_tuple;
-using std::tuple;
-using std::tuple_element;
-using std::tuple_size;
+    // Legacy imports for backwards compatibility.
+    // New code should use std:: names directly.
+    using std::get;
+    using std::make_tuple;
+    using std::tuple;
+    using std::tuple_element;
+    using std::tuple_size;
 
-namespace internal {
+    namespace internal
+    {
 
-// A secret type that Google Test users don't know about.  It has no
-// accessible constructors on purpose.  Therefore it's impossible to create a
-// Secret object, which is what we want.
-class [[nodiscard]] Secret {
-  Secret(const Secret&) = delete;
-};
+        // A secret type that Google Test users don't know about.  It has no
+        // accessible constructors on purpose.  Therefore it's impossible to create a
+        // Secret object, which is what we want.
+        class [[nodiscard]] Secret
+        {
+            Secret(const Secret&) = delete;
+        };
 
-// A helper for suppressing warnings on constant condition.  It just
-// returns 'condition'.
-GTEST_API_ bool IsTrue(bool condition);
+        // A helper for suppressing warnings on constant condition.  It just
+        // returns 'condition'.
+        GTEST_API_ bool IsTrue(bool condition);
 
-// Defines RE.
+        // Defines RE.
 
 #ifdef GTEST_USES_RE2
 
-// This is almost `using RE = ::RE2`, except it is copy-constructible, and it
-// needs to disambiguate the `std::string`, `std::string_view`, and `const
-// char*` constructors.
-class GTEST_API_ [[nodiscard]] RE {
- public:
-  RE(std::string_view regex) : regex_(regex) {}                  // NOLINT
-  RE(const char* regex) : RE(std::string_view(regex)) {}         // NOLINT
-  RE(const std::string& regex) : RE(std::string_view(regex)) {}  // NOLINT
-  RE(const RE& other) : RE(other.pattern()) {}
+        // This is almost `using RE = ::RE2`, except it is copy-constructible, and it
+        // needs to disambiguate the `std::string`, `std::string_view`, and `const
+        // char*` constructors.
+        class GTEST_API_ [[nodiscard]] RE
+        {
+        public:
+            RE(std::string_view regex) : regex_(regex) {}                 // NOLINT
+            RE(const char* regex) : RE(std::string_view(regex)) {}        // NOLINT
+            RE(const std::string& regex) : RE(std::string_view(regex)) {} // NOLINT
+            RE(const RE& other) : RE(other.pattern()) {}
 
-  const std::string& pattern() const { return regex_.pattern(); }
+            const std::string& pattern() const { return regex_.pattern(); }
 
-  static bool FullMatch(std::string_view str, const RE& re) {
-    return RE2::FullMatch(str, re.regex_);
-  }
-  static bool PartialMatch(std::string_view str, const RE& re) {
-    return RE2::PartialMatch(str, re.regex_);
-  }
+            static bool FullMatch(std::string_view str, const RE& re)
+            {
+                return RE2::FullMatch(str, re.regex_);
+            }
+            static bool PartialMatch(std::string_view str, const RE& re)
+            {
+                return RE2::PartialMatch(str, re.regex_);
+            }
 
- private:
-  RE2 regex_;
-};
+        private:
+            RE2 regex_;
+        };
 
 #elif defined(GTEST_USES_POSIX_RE) || defined(GTEST_USES_STD_RE)
-GTEST_DISABLE_MSC_WARNINGS_PUSH_(4251 \
-/* class A needs to have dll-interface to be used by clients of class B */)
+        GTEST_DISABLE_MSC_WARNINGS_PUSH_(4251 /* class A needs to have dll-interface to be used by clients of class B */)
 
-// A simple C++ wrapper for <regex.h> or <regex>.
-class GTEST_API_ [[nodiscard]] RE {
- public:
-  // A copy constructor is required by the Standard to initialize object
-  // references from r-values.
-  RE(const RE& other) { Init(other.pattern()); }
+        // A simple C++ wrapper for <regex.h> or <regex>.
+        class GTEST_API_ [[nodiscard]] RE
+        {
+        public:
+            // A copy constructor is required by the Standard to initialize object
+            // references from r-values.
+            RE(const RE& other) { Init(other.pattern()); }
 
-  // Constructs an RE from a string.
-  RE(const ::std::string& regex) { Init(regex.c_str()); }  // NOLINT
+            // Constructs an RE from a string.
+            RE(const ::std::string& regex) { Init(regex.c_str()); } // NOLINT
 
-  RE(const char* regex) { Init(regex); }  // NOLINT
-  ~RE();
+            RE(const char* regex) { Init(regex); } // NOLINT
+            ~RE();
 
-  // Returns the string representation of the regex.
-  const char* pattern() const { return pattern_.c_str(); }
+            // Returns the string representation of the regex.
+            const char* pattern() const { return pattern_.c_str(); }
 
-  // FullMatch(str, re) returns true if and only if regular expression re
-  // matches the entire str.
-  // PartialMatch(str, re) returns true if and only if regular expression re
-  // matches a substring of str (including str itself).
-  static bool FullMatch(const ::std::string& str, const RE& re) {
-    return FullMatch(str.c_str(), re);
-  }
-  static bool PartialMatch(const ::std::string& str, const RE& re) {
-    return PartialMatch(str.c_str(), re);
-  }
+            // FullMatch(str, re) returns true if and only if regular expression re
+            // matches the entire str.
+            // PartialMatch(str, re) returns true if and only if regular expression re
+            // matches a substring of str (including str itself).
+            static bool FullMatch(const ::std::string& str, const RE& re)
+            {
+                return FullMatch(str.c_str(), re);
+            }
+            static bool PartialMatch(const ::std::string& str, const RE& re)
+            {
+                return PartialMatch(str.c_str(), re);
+            }
 
-  static bool FullMatch(const char* str, const RE& re);
-  static bool PartialMatch(const char* str, const RE& re);
+            static bool FullMatch(const char* str, const RE& re);
+            static bool PartialMatch(const char* str, const RE& re);
 
- private:
-  void Init(const char* regex);
-  std::string pattern_;
-  bool is_valid_;
+        private:
+            void Init(const char* regex);
+            std::string pattern_;
+            bool is_valid_;
 
 #ifdef GTEST_USES_POSIX_RE
 
-  regex_t full_regex_;     // For FullMatch().
-  regex_t partial_regex_;  // For PartialMatch().
+            regex_t full_regex_;    // For FullMatch().
+            regex_t partial_regex_; // For PartialMatch().
 
-#else  // GTEST_USES_STD_RE
+#else // GTEST_USES_STD_RE
 
-  std::regex regex_;
+            std::regex regex_;
 
 #endif
-};
-GTEST_DISABLE_MSC_WARNINGS_POP_()  // 4251
-#endif  // ::testing::internal::RE implementation
+        };
+        GTEST_DISABLE_MSC_WARNINGS_POP_() // 4251
+#endif // ::testing::internal::RE implementation
 
-// Formats a source file path and a line number as they would appear
-// in an error message from the compiler used to compile this code.
-GTEST_API_ ::std::string FormatFileLocation(const char* file, int line);
+        // Formats a source file path and a line number as they would appear
+        // in an error message from the compiler used to compile this code.
+        GTEST_API_ ::std::string FormatFileLocation(const char* file, int line);
 
-// Formats a file location for compiler-independent XML output.
-// Although this function is not platform dependent, we put it next to
-// FormatFileLocation in order to contrast the two functions.
-GTEST_API_ ::std::string FormatCompilerIndependentFileLocation(const char* file,
-                                                               int line);
+        // Formats a file location for compiler-independent XML output.
+        // Although this function is not platform dependent, we put it next to
+        // FormatFileLocation in order to contrast the two functions.
+        GTEST_API_ ::std::string FormatCompilerIndependentFileLocation(const char* file,
+                                                                       int line);
 
-// Defines logging utilities:
-//   GTEST_LOG_(severity) - logs messages at the specified severity level. The
-//                          message itself is streamed into the macro.
-//   LogToStderr()  - directs all log messages to stderr.
-//   FlushInfoLog() - flushes informational log messages.
+        // Defines logging utilities:
+        //   GTEST_LOG_(severity) - logs messages at the specified severity level. The
+        //                          message itself is streamed into the macro.
+        //   LogToStderr()  - directs all log messages to stderr.
+        //   FlushInfoLog() - flushes informational log messages.
 
-enum GTestLogSeverity { GTEST_INFO, GTEST_WARNING, GTEST_ERROR, GTEST_FATAL };
+        enum GTestLogSeverity
+        {
+            GTEST_INFO,
+            GTEST_WARNING,
+            GTEST_ERROR,
+            GTEST_FATAL
+        };
 
-// Formats log entry severity, provides a stream object for streaming the
-// log message, and terminates the message with a newline when going out of
-// scope.
-class GTEST_API_ [[nodiscard]] GTestLog {
- public:
-  GTestLog(GTestLogSeverity severity, const char* file, int line);
+        // Formats log entry severity, provides a stream object for streaming the
+        // log message, and terminates the message with a newline when going out of
+        // scope.
+        class GTEST_API_ [[nodiscard]] GTestLog
+        {
+        public:
+            GTestLog(GTestLogSeverity severity, const char* file, int line);
 
-  // Flushes the buffers and, if severity is GTEST_FATAL, aborts the program.
-  ~GTestLog();
+            // Flushes the buffers and, if severity is GTEST_FATAL, aborts the program.
+            ~GTestLog();
 
-  ::std::ostream& GetStream() { return ::std::cerr; }
+            ::std::ostream& GetStream() { return ::std::cerr; }
 
- private:
-  const GTestLogSeverity severity_;
+        private:
+            const GTestLogSeverity severity_;
 
-  GTestLog(const GTestLog&) = delete;
-  GTestLog& operator=(const GTestLog&) = delete;
-};
+            GTestLog(const GTestLog&) = delete;
+            GTestLog& operator=(const GTestLog&) = delete;
+        };
 
 #if !defined(GTEST_LOG_)
 
-#define GTEST_LOG_(severity)                                           \
-  ::testing::internal::GTestLog(::testing::internal::GTEST_##severity, \
-                                __FILE__, __LINE__)                    \
-      .GetStream()
+#define GTEST_LOG_(severity)                                             \
+    ::testing::internal::GTestLog(::testing::internal::GTEST_##severity, \
+                                  __FILE__, __LINE__)                    \
+        .GetStream()
 
-inline void LogToStderr() {}
-inline void FlushInfoLog() { fflush(nullptr); }
+        inline void LogToStderr() {}
+        inline void FlushInfoLog() { std::fflush(nullptr); }
 
-#endif  // !defined(GTEST_LOG_)
+#endif // !defined(GTEST_LOG_)
 
 #if !defined(GTEST_CHECK_)
 // INTERNAL IMPLEMENTATION - DO NOT USE.
@@ -1112,158 +1127,167 @@ inline void FlushInfoLog() { fflush(nullptr); }
 //    condition itself, plus additional message streamed into it, if any,
 //    and then it aborts the program. It aborts the program irrespective of
 //    whether it is built in the debug mode or not.
-#define GTEST_CHECK_(condition)               \
-  GTEST_AMBIGUOUS_ELSE_BLOCKER_               \
-  if (::testing::internal::IsTrue(condition)) \
-    ;                                         \
-  else                                        \
-    GTEST_LOG_(FATAL) << "Condition " #condition " failed. "
-#endif  // !defined(GTEST_CHECK_)
+#define GTEST_CHECK_(condition)                 \
+    GTEST_AMBIGUOUS_ELSE_BLOCKER_               \
+    if (::testing::internal::IsTrue(condition)) \
+    {                                           \
+        ;                                       \
+    }                                           \
+    else                                        \
+        GTEST_LOG_(FATAL) << "Condition " #condition " failed. "
+#endif // !defined(GTEST_CHECK_)
 
 // An all-mode assert to verify that the given POSIX-style function
 // call returns 0 (indicating success).  Known limitation: this
 // doesn't expand to a balanced 'if' statement, so enclose the macro
 // in {} if you need to use it as the only statement in an 'if'
 // branch.
-#define GTEST_CHECK_POSIX_SUCCESS_(posix_call) \
-  if (const int gtest_error = (posix_call))    \
-  GTEST_LOG_(FATAL) << #posix_call << "failed with error " << gtest_error
+#define GTEST_CHECK_POSIX_SUCCESS_(posix_call)                                   \
+    if (const int gtest_error = (posix_call))                                    \
+    {                                                                            \
+        GTEST_LOG_(FATAL) << #posix_call << "failed with error " << gtest_error; \
+    }
 
-// Transforms "T" into "const T&" according to standard reference collapsing
-// rules (this is only needed as a backport for C++98 compilers that do not
-// support reference collapsing). Specifically, it transforms:
-//
-//   char         ==> const char&
-//   const char   ==> const char&
-//   char&        ==> char&
-//   const char&  ==> const char&
-//
-// Note that the non-const reference will not have "const" added. This is
-// standard, and necessary so that "T" can always bind to "const T&".
-template <typename T>
-struct ConstRef {
-  typedef const T& type;
-};
-template <typename T>
-struct ConstRef<T&> {
-  typedef T& type;
-};
+        // Transforms "T" into "const T&" according to standard reference collapsing
+        // rules (this is only needed as a backport for C++98 compilers that do not
+        // support reference collapsing). Specifically, it transforms:
+        //
+        //   char         ==> const char&
+        //   const char   ==> const char&
+        //   char&        ==> char&
+        //   const char&  ==> const char&
+        //
+        // Note that the non-const reference will not have "const" added. This is
+        // standard, and necessary so that "T" can always bind to "const T&".
+        template <typename T>
+        struct ConstRef
+        {
+            using type = const T&;
+        };
+        template <typename T>
+        struct ConstRef<T&>
+        {
+            using type = T&;
+        };
 
 // The argument T must depend on some template parameters.
 #define GTEST_REFERENCE_TO_CONST_(T) \
-  typename ::testing::internal::ConstRef<T>::type
+    typename ::testing::internal::ConstRef<T>::type
 
-// INTERNAL IMPLEMENTATION - DO NOT USE IN USER CODE.
-//
-// Use ImplicitCast_ as a safe version of static_cast for upcasting in
-// the type hierarchy (e.g. casting a Foo* to a SuperclassOfFoo* or a
-// const Foo*).  When you use ImplicitCast_, the compiler checks that
-// the cast is safe.  Such explicit ImplicitCast_s are necessary in
-// surprisingly many situations where C++ demands an exact type match
-// instead of an argument type convertible to a target type.
-//
-// The syntax for using ImplicitCast_ is the same as for static_cast:
-//
-//   ImplicitCast_<ToType>(expr)
-//
-// ImplicitCast_ would have been part of the C++ standard library,
-// but the proposal was submitted too late.  It will probably make
-// its way into the language in the future.
-//
-// This relatively ugly name is intentional. It prevents clashes with
-// similar functions users may have (e.g., implicit_cast). The internal
-// namespace alone is not enough because the function can be found by ADL.
-template <typename To>
-inline To ImplicitCast_(To x) {
-  return x;
-}
+        // INTERNAL IMPLEMENTATION - DO NOT USE IN USER CODE.
+        //
+        // Use ImplicitCast_ as a safe version of static_cast for upcasting in
+        // the type hierarchy (e.g. casting a Foo* to a SuperclassOfFoo* or a
+        // const Foo*).  When you use ImplicitCast_, the compiler checks that
+        // the cast is safe.  Such explicit ImplicitCast_s are necessary in
+        // surprisingly many situations where C++ demands an exact type match
+        // instead of an argument type convertible to a target type.
+        //
+        // The syntax for using ImplicitCast_ is the same as for static_cast:
+        //
+        //   ImplicitCast_<ToType>(expr)
+        //
+        // ImplicitCast_ would have been part of the C++ standard library,
+        // but the proposal was submitted too late.  It will probably make
+        // its way into the language in the future.
+        //
+        // This relatively ugly name is intentional. It prevents clashes with
+        // similar functions users may have (e.g., implicit_cast). The internal
+        // namespace alone is not enough because the function can be found by ADL.
+        template <typename To>
+        inline To ImplicitCast_(To x)
+        {
+            return x;
+        }
 
-// Downcasts the pointer of type Base to Derived.
-// Derived must be a subclass of Base. The parameter MUST
-// point to a class of type Derived, not any subclass of it.
-// When RTTI is available, the function performs a runtime
-// check to enforce this.
-template <class Derived, class Base>
-Derived* CheckedDowncastToActualType(Base* base) {
-  static_assert(std::is_base_of<Base, Derived>::value,
-                "target type not derived from source type");
+        // Downcasts the pointer of type Base to Derived.
+        // Derived must be a subclass of Base. The parameter MUST
+        // point to a class of type Derived, not any subclass of it.
+        // When RTTI is available, the function performs a runtime
+        // check to enforce this.
+        template <class Derived, class Base>
+        Derived* CheckedDowncastToActualType(Base* base)
+        {
+            static_assert(std::is_base_of<Base, Derived>::value,
+                          "target type not derived from source type");
 #if GTEST_HAS_RTTI
-  GTEST_CHECK_(base == nullptr || dynamic_cast<Derived*>(base) != nullptr);
+            GTEST_CHECK_((base == nullptr) || (dynamic_cast<Derived*>(base) != nullptr));
 #endif
-  return static_cast<Derived*>(base);
-}
+            return static_cast<Derived*>(base);
+        }
 
 #if GTEST_HAS_STREAM_REDIRECTION
 
-// Defines the stderr capturer:
-//   CaptureStdout     - starts capturing stdout.
-//   GetCapturedStdout - stops capturing stdout and returns the captured string.
-//   CaptureStderr     - starts capturing stderr.
-//   GetCapturedStderr - stops capturing stderr and returns the captured string.
-//
-GTEST_API_ void CaptureStdout();
-GTEST_API_ std::string GetCapturedStdout();
-GTEST_API_ void CaptureStderr();
-GTEST_API_ std::string GetCapturedStderr();
+        // Defines the stderr capturer:
+        //   CaptureStdout     - starts capturing stdout.
+        //   GetCapturedStdout - stops capturing stdout and returns the captured string.
+        //   CaptureStderr     - starts capturing stderr.
+        //   GetCapturedStderr - stops capturing stderr and returns the captured string.
+        //
+        GTEST_API_ void CaptureStdout();
+        GTEST_API_ std::string GetCapturedStdout();
+        GTEST_API_ void CaptureStderr();
+        GTEST_API_ std::string GetCapturedStderr();
 
-#endif  // GTEST_HAS_STREAM_REDIRECTION
-// Returns the size (in bytes) of a file.
-GTEST_API_ size_t GetFileSize(FILE* file);
+#endif // GTEST_HAS_STREAM_REDIRECTION
+       // Returns the size (in bytes) of a file.
+        GTEST_API_ std::size_t GetFileSize(FILE* file);
 
-// Reads the entire content of a file as a string.
-GTEST_API_ std::string ReadEntireFile(FILE* file);
+        // Reads the entire content of a file as a string.
+        GTEST_API_ std::string ReadEntireFile(FILE* file);
 
-// All command line arguments.
-GTEST_API_ std::vector<std::string> GetArgvs();
+        // All command line arguments.
+        GTEST_API_ std::vector<std::string> GetArgvs();
 
 #ifdef GTEST_HAS_DEATH_TEST
 
-std::vector<std::string> GetInjectableArgvs();
-// Deprecated: pass the args vector by value instead.
-void SetInjectableArgvs(const std::vector<std::string>* new_argvs);
-void SetInjectableArgvs(const std::vector<std::string>& new_argvs);
-void ClearInjectableArgvs();
+        std::vector<std::string> GetInjectableArgvs();
+        // Deprecated: pass the args vector by value instead.
+        void SetInjectableArgvs(const std::vector<std::string>* new_argvs);
+        void SetInjectableArgvs(const std::vector<std::string>& new_argvs);
+        void ClearInjectableArgvs();
 
-#endif  // GTEST_HAS_DEATH_TEST
+#endif // GTEST_HAS_DEATH_TEST
 
 // Defines synchronization primitives.
 #ifdef GTEST_IS_THREADSAFE
 
 #ifdef GTEST_OS_WINDOWS
-// Provides leak-safe Windows kernel handle ownership.
-// Used in death tests and in threading support.
-class GTEST_API_ [[nodiscard]] AutoHandle {
- public:
-  // Assume that Win32 HANDLE type is equivalent to void*. Doing so allows us to
-  // avoid including <windows.h> in this header file. Including <windows.h> is
-  // undesirable because it defines a lot of symbols and macros that tend to
-  // conflict with client code. This assumption is verified by
-  // WindowsTypesTest.HANDLEIsVoidStar.
-  typedef void* Handle;
-  AutoHandle();
-  explicit AutoHandle(Handle handle);
+        // Provides leak-safe Windows kernel handle ownership.
+        // Used in death tests and in threading support.
+        class GTEST_API_ [[nodiscard]] AutoHandle
+        {
+        public:
+            // Assume that Win32 HANDLE type is equivalent to void*. Doing so allows us to
+            // avoid including <windows.h> in this header file. Including <windows.h> is
+            // undesirable because it defines a lot of symbols and macros that tend to
+            // conflict with client code. This assumption is verified by
+            // WindowsTypesTest.HANDLEIsVoidStar.
+            using Handle = void*;
+            explicit AutoHandle();
+            explicit AutoHandle(Handle handle);
 
-  ~AutoHandle();
+            ~AutoHandle();
 
-  Handle Get() const;
-  void Reset();
-  void Reset(Handle handle);
+            Handle Get() const;
+            void Reset();
+            void Reset(Handle handle);
 
- private:
-  // Returns true if and only if the handle is a valid handle object that can be
-  // closed.
-  bool IsCloseable() const;
+        private:
+            // Returns true if and only if the handle is a valid handle object that can be
+            // closed.
+            bool IsCloseable() const;
 
-  Handle handle_;
+            Handle handle_;
 
-  AutoHandle(const AutoHandle&) = delete;
-  AutoHandle& operator=(const AutoHandle&) = delete;
-};
+            AutoHandle(const AutoHandle&) = delete;
+            AutoHandle& operator=(const AutoHandle&) = delete;
+        };
 #endif
 
 #if GTEST_HAS_NOTIFICATION_
-// Notification has already been imported into the namespace.
-// Nothing to do here.
+        // Notification has already been imported into the namespace.
+        // Nothing to do here.
 
 #else
 // Allows a controller thread to pause execution of newly created
@@ -1274,488 +1298,529 @@ class GTEST_API_ [[nodiscard]] AutoHandle {
 // use it in user tests, either directly or indirectly.
 // TODO(b/203539622): Replace unconditionally with absl::Notification.
 #ifdef GTEST_OS_WINDOWS_MINGW
-// GCC version < 13 with the win32 thread model does not provide std::mutex and
-// std::condition_variable in the <mutex> and <condition_variable> headers. So
-// we implement the Notification class using a Windows manual-reset event. See
-// https://gcc.gnu.org/gcc-13/changes.html#windows.
-class GTEST_API_ [[nodiscard]] Notification {
- public:
-  Notification();
-  Notification(const Notification&) = delete;
-  Notification& operator=(const Notification&) = delete;
-  ~Notification();
+        // GCC version < 13 with the win32 thread model does not provide std::mutex and
+        // std::condition_variable in the <mutex> and <condition_variable> headers. So
+        // we implement the Notification class using a Windows manual-reset event. See
+        // https://gcc.gnu.org/gcc-13/changes.html#windows.
+        class GTEST_API_ [[nodiscard]] Notification
+        {
+        public:
+            explicit Notification();
+            Notification(const Notification&) = delete;
+            Notification& operator=(const Notification&) = delete;
+            ~Notification();
 
-  // Notifies all threads created with this notification to start. Must
-  // be called from the controller thread.
-  void Notify();
+            // Notifies all threads created with this notification to start. Must
+            // be called from the controller thread.
+            void Notify();
 
-  // Blocks until the controller thread notifies. Must be called from a test
-  // thread.
-  void WaitForNotification();
+            // Blocks until the controller thread notifies. Must be called from a test
+            // thread.
+            void WaitForNotification();
 
- private:
-  // Assume that Win32 HANDLE type is equivalent to void*. Doing so allows us to
-  // avoid including <windows.h> in this header file. Including <windows.h> is
-  // undesirable because it defines a lot of symbols and macros that tend to
-  // conflict with client code. This assumption is verified by
-  // WindowsTypesTest.HANDLEIsVoidStar.
-  typedef void* Handle;
-  Handle event_;
-};
+        private:
+            // Assume that Win32 HANDLE type is equivalent to void*. Doing so allows us to
+            // avoid including <windows.h> in this header file. Including <windows.h> is
+            // undesirable because it defines a lot of symbols and macros that tend to
+            // conflict with client code. This assumption is verified by
+            // WindowsTypesTest.HANDLEIsVoidStar.
+            using Handle = void*;
+            Handle event_;
+        };
 #else
-GTEST_DISABLE_MSC_WARNINGS_PUSH_(4251 \
-/* class A needs to have dll-interface to be used by clients of class B */)
+        GTEST_DISABLE_MSC_WARNINGS_PUSH_(4251 /* class A needs to have dll-interface to be used by clients of class B */)
 
-class GTEST_API_ [[nodiscard]] Notification {
- public:
-  Notification() : notified_(false) {}
-  Notification(const Notification&) = delete;
-  Notification& operator=(const Notification&) = delete;
+        class GTEST_API_ [[nodiscard]] Notification
+        {
+        public:
+            explicit Notification() : notified_(false) {}
+            Notification(const Notification&) = delete;
+            Notification& operator=(const Notification&) = delete;
 
-  // Notifies all threads created with this notification to start. Must
-  // be called from the controller thread.
-  void Notify() {
-    std::lock_guard<std::mutex> lock(mu_);
-    notified_ = true;
-    cv_.notify_all();
-  }
+            // Notifies all threads created with this notification to start. Must
+            // be called from the controller thread.
+            void Notify()
+            {
+                std::lock_guard<std::mutex> lock(mu_);
+                notified_ = true;
+                cv_.notify_all();
+            }
 
-  // Blocks until the controller thread notifies. Must be called from a test
-  // thread.
-  void WaitForNotification() {
-    std::unique_lock<std::mutex> lock(mu_);
-    cv_.wait(lock, [this]() { return notified_; });
-  }
+            // Blocks until the controller thread notifies. Must be called from a test
+            // thread.
+            void WaitForNotification()
+            {
+                std::unique_lock<std::mutex> lock(mu_);
+                cv_.wait(lock, [this]() { return notified_; });
+            }
 
- private:
-  std::mutex mu_;
-  std::condition_variable cv_;
-  bool notified_;
-};
-GTEST_DISABLE_MSC_WARNINGS_POP_()  // 4251
-#endif  // GTEST_OS_WINDOWS_MINGW
-#endif  // GTEST_HAS_NOTIFICATION_
+        private:
+            std::mutex mu_;
+            std::condition_variable cv_;
+            bool notified_;
+        };
+        GTEST_DISABLE_MSC_WARNINGS_POP_() // 4251
+#endif // GTEST_OS_WINDOWS_MINGW
+#endif // GTEST_HAS_NOTIFICATION_
 
 // On MinGW, we can have both GTEST_OS_WINDOWS and GTEST_HAS_PTHREAD
 // defined, but we don't want to use MinGW's pthreads implementation, which
 // has conformance problems with some versions of the POSIX standard.
 #if GTEST_HAS_PTHREAD && !defined(GTEST_OS_WINDOWS_MINGW)
 
-// As a C-function, ThreadFuncWithCLinkage cannot be templated itself.
-// Consequently, it cannot select a correct instantiation of ThreadWithParam
-// in order to call its Run(). Introducing ThreadWithParamBase as a
-// non-templated base class for ThreadWithParam allows us to bypass this
-// problem.
-class [[nodiscard]] ThreadWithParamBase {
- public:
-  virtual ~ThreadWithParamBase() = default;
-  virtual void Run() = 0;
-};
+        // As a C-function, ThreadFuncWithCLinkage cannot be templated itself.
+        // Consequently, it cannot select a correct instantiation of ThreadWithParam
+        // in order to call its Run(). Introducing ThreadWithParamBase as a
+        // non-templated base class for ThreadWithParam allows us to bypass this
+        // problem.
+        class [[nodiscard]] ThreadWithParamBase
+        {
+        public:
+            virtual ~ThreadWithParamBase() = default;
+            virtual void Run() = 0;
+        };
 
-// pthread_create() accepts a pointer to a function type with the C linkage.
-// According to the Standard (7.5/1), function types with different linkages
-// are different even if they are otherwise identical.  Some compilers (for
-// example, SunStudio) treat them as different types.  Since class methods
-// cannot be defined with C-linkage we need to define a free C-function to
-// pass into pthread_create().
-extern "C" inline void* ThreadFuncWithCLinkage(void* thread) {
-  static_cast<ThreadWithParamBase*>(thread)->Run();
-  return nullptr;
-}
+        // pthread_create() accepts a pointer to a function type with the C linkage.
+        // According to the Standard (7.5/1), function types with different linkages
+        // are different even if they are otherwise identical.  Some compilers (for
+        // example, SunStudio) treat them as different types.  Since class methods
+        // cannot be defined with C-linkage we need to define a free C-function to
+        // pass into pthread_create().
+        extern "C" inline void* ThreadFuncWithCLinkage(void* thread)
+        {
+            static_cast<ThreadWithParamBase*>(thread)->Run();
+            return nullptr;
+        }
 
-// Helper class for testing Google Test's multi-threading constructs.
-// To use it, write:
-//
-//   void ThreadFunc(int param) { /* Do things with param */ }
-//   Notification thread_can_start;
-//   ...
-//   // The thread_can_start parameter is optional; you can supply NULL.
-//   ThreadWithParam<int> thread(&ThreadFunc, 5, &thread_can_start);
-//   thread_can_start.Notify();
-//
-// These classes are only for testing Google Test's own constructs. Do
-// not use them in user tests, either directly or indirectly.
-template <typename T>
-class [[nodiscard]] ThreadWithParam : public ThreadWithParamBase {
- public:
-  typedef void UserThreadFunc(T);
+        // Helper class for testing Google Test's multi-threading constructs.
+        // To use it, write:
+        //
+        //   void ThreadFunc(int param) { /* Do things with param */ }
+        //   Notification thread_can_start;
+        //   ...
+        //   // The thread_can_start parameter is optional; you can supply NULL.
+        //   ThreadWithParam<int> thread(&ThreadFunc, 5, &thread_can_start);
+        //   thread_can_start.Notify();
+        //
+        // These classes are only for testing Google Test's own constructs. Do
+        // not use them in user tests, either directly or indirectly.
+        template <typename T>
+        class [[nodiscard]] ThreadWithParam : public ThreadWithParamBase
+        {
+        public:
+            using UserThreadFunc = void(T);
 
-  ThreadWithParam(UserThreadFunc* func, T param, Notification* thread_can_start)
-      : func_(func),
-        param_(param),
-        thread_can_start_(thread_can_start),
-        finished_(false) {
-    ThreadWithParamBase* const base = this;
-    // The thread can be created only after all fields except thread_
-    // have been initialized.
-    GTEST_CHECK_POSIX_SUCCESS_(
-        pthread_create(&thread_, nullptr, &ThreadFuncWithCLinkage, base));
-  }
-  ~ThreadWithParam() override { Join(); }
+            ThreadWithParam(UserThreadFunc* func, T param, Notification* thread_can_start)
+                : func_(func),
+                  param_(param),
+                  thread_can_start_(thread_can_start),
+                  finished_(false)
+            {
+                ThreadWithParamBase* const base = this;
+                // The thread can be created only after all fields except thread_
+                // have been initialized.
+                GTEST_CHECK_POSIX_SUCCESS_(
+                    pthread_create(&thread_, nullptr, &ThreadFuncWithCLinkage, base));
+            }
+            ~ThreadWithParam() override { Join(); }
 
-  void Join() {
-    if (!finished_) {
-      GTEST_CHECK_POSIX_SUCCESS_(pthread_join(thread_, nullptr));
-      finished_ = true;
-    }
-  }
+            void Join()
+            {
+                if (!finished_)
+                {
+                    GTEST_CHECK_POSIX_SUCCESS_(pthread_join(thread_, nullptr));
+                    finished_ = true;
+                }
+            }
 
-  void Run() override {
-    if (thread_can_start_ != nullptr) thread_can_start_->WaitForNotification();
-    func_(param_);
-  }
+            void Run() override
+            {
+                if (thread_can_start_ != nullptr)
+                {
+                    thread_can_start_->WaitForNotification();
+                }
+                func_(param_);
+            }
 
- private:
-  UserThreadFunc* const func_;  // User-supplied thread function.
-  const T param_;  // User-supplied parameter to the thread function.
-  // When non-NULL, used to block execution until the controller thread
-  // notifies.
-  Notification* const thread_can_start_;
-  bool finished_;  // true if and only if we know that the thread function has
-                   // finished.
-  pthread_t thread_;  // The native thread object.
+        private:
+            UserThreadFunc* const func_; // User-supplied thread function.
+            const T param_;              // User-supplied parameter to the thread function.
+            // When non-NULL, used to block execution until the controller thread
+            // notifies.
+            Notification* const thread_can_start_;
+            bool finished_;    // true if and only if we know that the thread function has
+                               // finished.
+            pthread_t thread_; // The native thread object.
 
-  ThreadWithParam(const ThreadWithParam&) = delete;
-  ThreadWithParam& operator=(const ThreadWithParam&) = delete;
-};
-#endif  // !GTEST_OS_WINDOWS && GTEST_HAS_PTHREAD ||
-        // GTEST_HAS_MUTEX_AND_THREAD_LOCAL_
+            ThreadWithParam(const ThreadWithParam&) = delete;
+            ThreadWithParam& operator=(const ThreadWithParam&) = delete;
+        };
+#endif // !GTEST_OS_WINDOWS && GTEST_HAS_PTHREAD ||
+       // GTEST_HAS_MUTEX_AND_THREAD_LOCAL_
 
 #if GTEST_HAS_MUTEX_AND_THREAD_LOCAL_
-// Mutex and ThreadLocal have already been imported into the namespace.
-// Nothing to do here.
+        // Mutex and ThreadLocal have already been imported into the namespace.
+        // Nothing to do here.
 
 #elif defined(GTEST_OS_WINDOWS) && !defined(GTEST_OS_WINDOWS_PHONE) && \
     !defined(GTEST_OS_WINDOWS_RT)
 
-// Mutex implements mutex on Windows platforms.  It is used in conjunction
-// with class MutexLock:
-//
-//   Mutex mutex;
-//   ...
-//   MutexLock lock(&mutex);  // Acquires the mutex and releases it at the
-//                            // end of the current scope.
-//
-// A static Mutex *must* be defined or declared using one of the following
-// macros:
-//   GTEST_DEFINE_STATIC_MUTEX_(g_some_mutex);
-//   GTEST_DECLARE_STATIC_MUTEX_(g_some_mutex);
-//
-// (A non-static Mutex is defined/declared in the usual way).
-class GTEST_API_ [[nodiscard]] Mutex {
- public:
-  enum MutexType { kStatic = 0, kDynamic = 1 };
-  // We rely on kStaticMutex being 0 as it is to what the linker initializes
-  // type_ in static mutexes.  critical_section_ will be initialized lazily
-  // in ThreadSafeLazyInit().
-  enum StaticConstructorSelector { kStaticMutex = 0 };
+        // Mutex implements mutex on Windows platforms.  It is used in conjunction
+        // with class MutexLock:
+        //
+        //   Mutex mutex;
+        //   ...
+        //   MutexLock lock(&mutex);  // Acquires the mutex and releases it at the
+        //                            // end of the current scope.
+        //
+        // A static Mutex *must* be defined or declared using one of the following
+        // macros:
+        //   GTEST_DEFINE_STATIC_MUTEX_(g_some_mutex);
+        //   GTEST_DECLARE_STATIC_MUTEX_(g_some_mutex);
+        //
+        // (A non-static Mutex is defined/declared in the usual way).
+        class GTEST_API_ [[nodiscard]] Mutex
+        {
+        public:
+            enum MutexType
+            {
+                kStatic = 0,
+                kDynamic = 1
+            };
+            // We rely on kStaticMutex being 0 as it is to what the linker initializes
+            // type_ in static mutexes.  critical_section_ will be initialized lazily
+            // in ThreadSafeLazyInit().
+            enum StaticConstructorSelector
+            {
+                kStaticMutex = 0
+            };
 
-  // This constructor intentionally does nothing.  It relies on type_ being
-  // statically initialized to 0 (effectively setting it to kStatic) and on
-  // ThreadSafeLazyInit() to lazily initialize the rest of the members.
-  explicit Mutex(StaticConstructorSelector /*dummy*/) {}
+            // This constructor intentionally does nothing.  It relies on type_ being
+            // statically initialized to 0 (effectively setting it to kStatic) and on
+            // ThreadSafeLazyInit() to lazily initialize the rest of the members.
+            explicit Mutex([[maybe_unused]] StaticConstructorSelector dummy) {}
 
-  Mutex();
-  ~Mutex();
+            explicit Mutex();
+            ~Mutex();
 
-  void lock();
+            void lock();
 
-  void unlock();
+            void unlock();
 
-  // Does nothing if the current thread holds the mutex. Otherwise, crashes
-  // with high probability.
-  void AssertHeld();
+            // Does nothing if the current thread holds the mutex. Otherwise, crashes
+            // with high probability.
+            void AssertHeld();
 
- private:
-  // Initializes owner_thread_id_ and critical_section_ in static mutexes.
-  void ThreadSafeLazyInit();
+        private:
+            // Initializes owner_thread_id_ and critical_section_ in static mutexes.
+            void ThreadSafeLazyInit();
 
-  // Per https://blogs.msdn.microsoft.com/oldnewthing/20040223-00/?p=40503,
-  // we assume that 0 is an invalid value for thread IDs.
-  unsigned int owner_thread_id_;
+            // Per https://blogs.msdn.microsoft.com/oldnewthing/20040223-00/?p=40503,
+            // we assume that 0 is an invalid value for thread IDs.
+            unsigned int owner_thread_id_;
 
-  // For static mutexes, we rely on these members being initialized to zeros
-  // by the linker.
-  MutexType type_;
-  long critical_section_init_phase_;  // NOLINT
-  GTEST_CRITICAL_SECTION* critical_section_;
+            // For static mutexes, we rely on these members being initialized to zeros
+            // by the linker.
+            MutexType type_;
+            long critical_section_init_phase_; // NOLINT
+            GTEST_CRITICAL_SECTION* critical_section_;
 
-  Mutex(const Mutex&) = delete;
-  Mutex& operator=(const Mutex&) = delete;
-};
+            Mutex(const Mutex&) = delete;
+            Mutex& operator=(const Mutex&) = delete;
+        };
 
 #define GTEST_DECLARE_STATIC_MUTEX_(mutex) \
-  extern ::testing::internal::Mutex mutex
+    extern ::testing::internal::Mutex mutex
 
 #define GTEST_DEFINE_STATIC_MUTEX_(mutex) \
-  ::testing::internal::Mutex mutex(::testing::internal::Mutex::kStaticMutex)
+    ::testing::internal::Mutex mutex(::testing::internal::Mutex::kStaticMutex)
 
-// We cannot name this class MutexLock because the ctor declaration would
-// conflict with a macro named MutexLock, which is defined on some
-// platforms. That macro is used as a defensive measure to prevent against
-// inadvertent misuses of MutexLock like "MutexLock(&mu)" rather than
-// "MutexLock l(&mu)".  Hence the typedef trick below.
-class [[nodiscard]] GTestMutexLock {
- public:
-  explicit GTestMutexLock(Mutex& mutex) : mutex_(mutex) { mutex_.lock(); }
-  ~GTestMutexLock() { mutex_.unlock(); }
+        // We cannot name this class MutexLock because the ctor declaration would
+        // conflict with a macro named MutexLock, which is defined on some
+        // platforms. That macro is used as a defensive measure to prevent against
+        // inadvertent misuses of MutexLock like "MutexLock(&mu)" rather than
+        // "MutexLock l(&mu)".  Hence the typedef trick below.
+        class [[nodiscard]] GTestMutexLock
+        {
+        public:
+            explicit GTestMutexLock(Mutex& mutex) : mutex_(mutex) { mutex_.lock(); }
+            ~GTestMutexLock() { mutex_.unlock(); }
 
- private:
-  Mutex& mutex_;
+        private:
+            Mutex& mutex_;
 
-  GTestMutexLock(const GTestMutexLock&) = delete;
-  GTestMutexLock& operator=(const GTestMutexLock&) = delete;
-};
+            GTestMutexLock(const GTestMutexLock&) = delete;
+            GTestMutexLock& operator=(const GTestMutexLock&) = delete;
+        };
 
-typedef GTestMutexLock MutexLock;
+        using MutexLock = GTestMutexLock;
 
-// Base class for ValueHolder<T>.  Allows a caller to hold and delete a value
-// without knowing its type.
-class [[nodiscard]] ThreadLocalValueHolderBase {
- public:
-  virtual ~ThreadLocalValueHolderBase() = default;
-};
+        // Base class for ValueHolder<T>.  Allows a caller to hold and delete a value
+        // without knowing its type.
+        class [[nodiscard]] ThreadLocalValueHolderBase
+        {
+        public:
+            virtual ~ThreadLocalValueHolderBase() = default;
+        };
 
-// Provides a way for a thread to send notifications to a ThreadLocal
-// regardless of its parameter type.
-class [[nodiscard]] ThreadLocalBase {
- public:
-  // Creates a new ValueHolder<T> object holding a default value passed to
-  // this ThreadLocal<T>'s constructor and returns it.  It is the caller's
-  // responsibility not to call this when the ThreadLocal<T> instance already
-  // has a value on the current thread.
-  virtual ThreadLocalValueHolderBase* NewValueForCurrentThread() const = 0;
+        // Provides a way for a thread to send notifications to a ThreadLocal
+        // regardless of its parameter type.
+        class [[nodiscard]] ThreadLocalBase
+        {
+        public:
+            // Creates a new ValueHolder<T> object holding a default value passed to
+            // this ThreadLocal<T>'s constructor and returns it.  It is the caller's
+            // responsibility not to call this when the ThreadLocal<T> instance already
+            // has a value on the current thread.
+            virtual ThreadLocalValueHolderBase* NewValueForCurrentThread() const = 0;
 
- protected:
-  ThreadLocalBase() = default;
-  virtual ~ThreadLocalBase() = default;
+        protected:
+            explicit ThreadLocalBase() = default;
+            virtual ~ThreadLocalBase() = default;
 
- private:
-  ThreadLocalBase(const ThreadLocalBase&) = delete;
-  ThreadLocalBase& operator=(const ThreadLocalBase&) = delete;
-};
+        private:
+            ThreadLocalBase(const ThreadLocalBase&) = delete;
+            ThreadLocalBase& operator=(const ThreadLocalBase&) = delete;
+        };
 
-// Maps a thread to a set of ThreadLocals that have values instantiated on that
-// thread and notifies them when the thread exits.  A ThreadLocal instance is
-// expected to persist until all threads it has values on have terminated.
-class GTEST_API_ [[nodiscard]] ThreadLocalRegistry {
- public:
-  // Registers thread_local_instance as having value on the current thread.
-  // Returns a value that can be used to identify the thread from other threads.
-  static ThreadLocalValueHolderBase* GetValueOnCurrentThread(
-      const ThreadLocalBase* thread_local_instance);
+        // Maps a thread to a set of ThreadLocals that have values instantiated on that
+        // thread and notifies them when the thread exits.  A ThreadLocal instance is
+        // expected to persist until all threads it has values on have terminated.
+        class GTEST_API_ [[nodiscard]] ThreadLocalRegistry
+        {
+        public:
+            // Registers thread_local_instance as having value on the current thread.
+            // Returns a value that can be used to identify the thread from other threads.
+            static ThreadLocalValueHolderBase* GetValueOnCurrentThread(
+                const ThreadLocalBase* thread_local_instance);
 
-  // Invoked when a ThreadLocal instance is destroyed.
-  static void OnThreadLocalDestroyed(
-      const ThreadLocalBase* thread_local_instance);
-};
+            // Invoked when a ThreadLocal instance is destroyed.
+            static void OnThreadLocalDestroyed(
+                const ThreadLocalBase* thread_local_instance);
+        };
 
-class GTEST_API_ [[nodiscard]] ThreadWithParamBase {
- public:
-  void Join();
+        class GTEST_API_ [[nodiscard]] ThreadWithParamBase
+        {
+        public:
+            void Join();
 
- protected:
-  class Runnable {
-   public:
-    virtual ~Runnable() = default;
-    virtual void Run() = 0;
-  };
+        protected:
+            class Runnable
+            {
+            public:
+                virtual ~Runnable() = default;
+                virtual void Run() = 0;
+            };
 
-  ThreadWithParamBase(Runnable* runnable, Notification* thread_can_start);
-  virtual ~ThreadWithParamBase();
+            ThreadWithParamBase(Runnable* runnable, Notification* thread_can_start);
+            virtual ~ThreadWithParamBase();
 
- private:
-  AutoHandle thread_;
-};
+        private:
+            AutoHandle thread_;
+        };
 
-// Helper class for testing Google Test's multi-threading constructs.
-template <typename T>
-class [[nodiscard]] ThreadWithParam : public ThreadWithParamBase {
- public:
-  typedef void UserThreadFunc(T);
+        // Helper class for testing Google Test's multi-threading constructs.
+        template <typename T>
+        class [[nodiscard]] ThreadWithParam : public ThreadWithParamBase
+        {
+        public:
+            using UserThreadFunc = void(T);
 
-  ThreadWithParam(UserThreadFunc* func, T param, Notification* thread_can_start)
-      : ThreadWithParamBase(new RunnableImpl(func, param), thread_can_start) {}
-  ~ThreadWithParam() override = default;
+            ThreadWithParam(UserThreadFunc* func, T param, Notification* thread_can_start)
+                : ThreadWithParamBase(new RunnableImpl(func, param), thread_can_start) {}
+            ~ThreadWithParam() override = default;
 
- private:
-  class RunnableImpl : public Runnable {
-   public:
-    RunnableImpl(UserThreadFunc* func, T param) : func_(func), param_(param) {}
-    ~RunnableImpl() override = default;
-    void Run() override { func_(param_); }
+        private:
+            class RunnableImpl : public Runnable
+            {
+            public:
+                RunnableImpl(UserThreadFunc* func, T param) : func_(func), param_(param) {}
+                ~RunnableImpl() override = default;
+                void Run() override { func_(param_); }
 
-   private:
-    UserThreadFunc* const func_;
-    const T param_;
+            private:
+                UserThreadFunc* const func_;
+                const T param_;
 
-    RunnableImpl(const RunnableImpl&) = delete;
-    RunnableImpl& operator=(const RunnableImpl&) = delete;
-  };
+                RunnableImpl(const RunnableImpl&) = delete;
+                RunnableImpl& operator=(const RunnableImpl&) = delete;
+            };
 
-  ThreadWithParam(const ThreadWithParam&) = delete;
-  ThreadWithParam& operator=(const ThreadWithParam&) = delete;
-};
+            ThreadWithParam(const ThreadWithParam&) = delete;
+            ThreadWithParam& operator=(const ThreadWithParam&) = delete;
+        };
 
-// Implements thread-local storage on Windows systems.
-//
-//   // Thread 1
-//   ThreadLocal<int> tl(100);  // 100 is the default value for each thread.
-//
-//   // Thread 2
-//   tl.set(150);  // Changes the value for thread 2 only.
-//   EXPECT_EQ(150, tl.get());
-//
-//   // Thread 1
-//   EXPECT_EQ(100, tl.get());  // In thread 1, tl has the original value.
-//   tl.set(200);
-//   EXPECT_EQ(200, tl.get());
-//
-// The template type argument T must have a public copy constructor.
-// In addition, the default ThreadLocal constructor requires T to have
-// a public default constructor.
-//
-// The users of a TheadLocal instance have to make sure that all but one
-// threads (including the main one) using that instance have exited before
-// destroying it. Otherwise, the per-thread objects managed for them by the
-// ThreadLocal instance are not guaranteed to be destroyed on all platforms.
-//
-// Google Test only uses global ThreadLocal objects.  That means they
-// will die after main() has returned.  Therefore, no per-thread
-// object managed by Google Test will be leaked as long as all threads
-// using Google Test have exited when main() returns.
-template <typename T>
-class [[nodiscard]] ThreadLocal : public ThreadLocalBase {
- public:
-  ThreadLocal() : default_factory_(new DefaultValueHolderFactory()) {}
-  explicit ThreadLocal(const T& value)
-      : default_factory_(new InstanceValueHolderFactory(value)) {}
+        // Implements thread-local storage on Windows systems.
+        //
+        //   // Thread 1
+        //   ThreadLocal<int> tl(100);  // 100 is the default value for each thread.
+        //
+        //   // Thread 2
+        //   tl.set(150);  // Changes the value for thread 2 only.
+        //   EXPECT_EQ(150, tl.get());
+        //
+        //   // Thread 1
+        //   EXPECT_EQ(100, tl.get());  // In thread 1, tl has the original value.
+        //   tl.set(200);
+        //   EXPECT_EQ(200, tl.get());
+        //
+        // The template type argument T must have a public copy constructor.
+        // In addition, the default ThreadLocal constructor requires T to have
+        // a public default constructor.
+        //
+        // The users of a TheadLocal instance have to make sure that all but one
+        // threads (including the main one) using that instance have exited before
+        // destroying it. Otherwise, the per-thread objects managed for them by the
+        // ThreadLocal instance are not guaranteed to be destroyed on all platforms.
+        //
+        // Google Test only uses global ThreadLocal objects.  That means they
+        // will die after main() has returned.  Therefore, no per-thread
+        // object managed by Google Test will be leaked as long as all threads
+        // using Google Test have exited when main() returns.
+        template <typename T>
+        class [[nodiscard]] ThreadLocal : public ThreadLocalBase
+        {
+        public:
+            explicit ThreadLocal() : default_factory_(new DefaultValueHolderFactory()) {}
+            explicit ThreadLocal(const T& value)
+                : default_factory_(new InstanceValueHolderFactory(value)) {}
 
-  ~ThreadLocal() override { ThreadLocalRegistry::OnThreadLocalDestroyed(this); }
+            ~ThreadLocal() override { ThreadLocalRegistry::OnThreadLocalDestroyed(this); }
 
-  T* pointer() { return GetOrCreateValue(); }
-  const T* pointer() const { return GetOrCreateValue(); }
-  const T& get() const { return *pointer(); }
-  void set(const T& value) { *pointer() = value; }
+            T* pointer() { return GetOrCreateValue(); }
+            const T* pointer() const { return GetOrCreateValue(); }
+            const T& get() const { return *pointer(); }
+            void set(const T& value) { *pointer() = value; }
 
- private:
-  // Holds a value of T.  Can be deleted via its base class without the caller
-  // knowing the type of T.
-  class ValueHolder : public ThreadLocalValueHolderBase {
-   public:
-    ValueHolder() : value_() {}
-    explicit ValueHolder(const T& value) : value_(value) {}
+        private:
+            // Holds a value of T.  Can be deleted via its base class without the caller
+            // knowing the type of T.
+            class ValueHolder : public ThreadLocalValueHolderBase
+            {
+            public:
+                explicit ValueHolder() : value_() {}
+                explicit ValueHolder(const T& value) : value_(value) {}
 
-    T* pointer() { return &value_; }
+                T* pointer() { return &value_; }
 
-   private:
-    T value_;
-    ValueHolder(const ValueHolder&) = delete;
-    ValueHolder& operator=(const ValueHolder&) = delete;
-  };
+            private:
+                T value_;
+                ValueHolder(const ValueHolder&) = delete;
+                ValueHolder& operator=(const ValueHolder&) = delete;
+            };
 
-  T* GetOrCreateValue() const {
-    return static_cast<ValueHolder*>(
-               ThreadLocalRegistry::GetValueOnCurrentThread(this))
-        ->pointer();
-  }
+            T* GetOrCreateValue() const
+            {
+                return static_cast<ValueHolder*>(
+                           ThreadLocalRegistry::GetValueOnCurrentThread(this))
+                    ->pointer();
+            }
 
-  ThreadLocalValueHolderBase* NewValueForCurrentThread() const override {
-    return default_factory_->MakeNewHolder();
-  }
+            ThreadLocalValueHolderBase* NewValueForCurrentThread() const override
+            {
+                return default_factory_->MakeNewHolder();
+            }
 
-  class ValueHolderFactory {
-   public:
-    ValueHolderFactory() = default;
-    virtual ~ValueHolderFactory() = default;
-    virtual ValueHolder* MakeNewHolder() const = 0;
+            class ValueHolderFactory
+            {
+            public:
+                explicit ValueHolderFactory() = default;
+                virtual ~ValueHolderFactory() = default;
+                virtual ValueHolder* MakeNewHolder() const = 0;
 
-   private:
-    ValueHolderFactory(const ValueHolderFactory&) = delete;
-    ValueHolderFactory& operator=(const ValueHolderFactory&) = delete;
-  };
+            private:
+                ValueHolderFactory(const ValueHolderFactory&) = delete;
+                ValueHolderFactory& operator=(const ValueHolderFactory&) = delete;
+            };
 
-  class DefaultValueHolderFactory : public ValueHolderFactory {
-   public:
-    DefaultValueHolderFactory() = default;
-    ValueHolder* MakeNewHolder() const override { return new ValueHolder(); }
+            class DefaultValueHolderFactory : public ValueHolderFactory
+            {
+            public:
+                explicit DefaultValueHolderFactory() = default;
+                ValueHolder* MakeNewHolder() const override { return new ValueHolder(); }
 
-   private:
-    DefaultValueHolderFactory(const DefaultValueHolderFactory&) = delete;
-    DefaultValueHolderFactory& operator=(const DefaultValueHolderFactory&) =
-        delete;
-  };
+            private:
+                DefaultValueHolderFactory(const DefaultValueHolderFactory&) = delete;
+                DefaultValueHolderFactory& operator=(const DefaultValueHolderFactory&) =
+                    delete;
+            };
 
-  class InstanceValueHolderFactory : public ValueHolderFactory {
-   public:
-    explicit InstanceValueHolderFactory(const T& value) : value_(value) {}
-    ValueHolder* MakeNewHolder() const override {
-      return new ValueHolder(value_);
-    }
+            class InstanceValueHolderFactory : public ValueHolderFactory
+            {
+            public:
+                explicit InstanceValueHolderFactory(const T& value) : value_(value) {}
+                ValueHolder* MakeNewHolder() const override
+                {
+                    return new ValueHolder(value_);
+                }
 
-   private:
-    const T value_;  // The value for each thread.
+            private:
+                const T value_; // The value for each thread.
 
-    InstanceValueHolderFactory(const InstanceValueHolderFactory&) = delete;
-    InstanceValueHolderFactory& operator=(const InstanceValueHolderFactory&) =
-        delete;
-  };
+                InstanceValueHolderFactory(const InstanceValueHolderFactory&) = delete;
+                InstanceValueHolderFactory& operator=(const InstanceValueHolderFactory&) =
+                    delete;
+            };
 
-  std::unique_ptr<ValueHolderFactory> default_factory_;
+            std::unique_ptr<ValueHolderFactory> default_factory_;
 
-  ThreadLocal(const ThreadLocal&) = delete;
-  ThreadLocal& operator=(const ThreadLocal&) = delete;
-};
+            ThreadLocal(const ThreadLocal&) = delete;
+            ThreadLocal& operator=(const ThreadLocal&) = delete;
+        };
 
 #elif GTEST_HAS_PTHREAD
 
-// MutexBase and Mutex implement mutex on pthreads-based platforms.
-class [[nodiscard]] MutexBase {
- public:
-  // Acquires this mutex.
-  void lock() {
-    GTEST_CHECK_POSIX_SUCCESS_(pthread_mutex_lock(&mutex_));
-    owner_ = pthread_self();
-    has_owner_ = true;
-  }
+        // MutexBase and Mutex implement mutex on pthreads-based platforms.
+        class [[nodiscard]] MutexBase
+        {
+        public:
+            // Acquires this mutex.
+            void lock()
+            {
+                GTEST_CHECK_POSIX_SUCCESS_(pthread_mutex_lock(&mutex_));
+                owner_ = pthread_self();
+                has_owner_ = true;
+            }
 
-  // Releases this mutex.
-  void unlock() {
-    // Since the lock is being released the owner_ field should no longer be
-    // considered valid. We don't protect writing to has_owner_ here, as it's
-    // the caller's responsibility to ensure that the current thread holds the
-    // mutex when this is called.
-    has_owner_ = false;
-    GTEST_CHECK_POSIX_SUCCESS_(pthread_mutex_unlock(&mutex_));
-  }
+            // Releases this mutex.
+            void unlock()
+            {
+                // Since the lock is being released the owner_ field should no longer be
+                // considered valid. We don't protect writing to has_owner_ here, as it's
+                // the caller's responsibility to ensure that the current thread holds the
+                // mutex when this is called.
+                has_owner_ = false;
+                GTEST_CHECK_POSIX_SUCCESS_(pthread_mutex_unlock(&mutex_));
+            }
 
-  // Does nothing if the current thread holds the mutex. Otherwise, crashes
-  // with high probability.
-  void AssertHeld() const {
-    GTEST_CHECK_(has_owner_ && pthread_equal(owner_, pthread_self()))
-        << "The current thread is not holding the mutex @" << this;
-  }
+            // Does nothing if the current thread holds the mutex. Otherwise, crashes
+            // with high probability.
+            void AssertHeld() const
+            {
+                GTEST_CHECK_(has_owner_ && pthread_equal(owner_, pthread_self()))
+                    << "The current thread is not holding the mutex @" << this;
+            }
 
-  // A static mutex may be used before main() is entered.  It may even
-  // be used before the dynamic initialization stage.  Therefore we
-  // must be able to initialize a static mutex object at link time.
-  // This means MutexBase has to be a POD and its member variables
-  // have to be public.
- public:
-  pthread_mutex_t mutex_;  // The underlying pthread mutex.
-  // has_owner_ indicates whether the owner_ field below contains a valid thread
-  // ID and is therefore safe to inspect (e.g., to use in pthread_equal()). All
-  // accesses to the owner_ field should be protected by a check of this field.
-  // An alternative might be to memset() owner_ to all zeros, but there's no
-  // guarantee that a zero'd pthread_t is necessarily invalid or even different
-  // from pthread_self().
-  bool has_owner_;
-  pthread_t owner_;  // The thread holding the mutex.
-};
+            // A static mutex may be used before main() is entered.  It may even
+            // be used before the dynamic initialization stage.  Therefore we
+            // must be able to initialize a static mutex object at link time.
+            // This means MutexBase has to be a POD and its member variables
+            // have to be public.
+        public:
+            pthread_mutex_t mutex_; // The underlying pthread mutex.
+            // has_owner_ indicates whether the owner_ field below contains a valid thread
+            // ID and is therefore safe to inspect (e.g., to use in pthread_equal()). All
+            // accesses to the owner_ field should be protected by a check of this field.
+            // An alternative might be to memset() owner_ to all zeros, but there's no
+            // guarantee that a zero'd pthread_t is necessarily invalid or even different
+            // from pthread_self().
+            bool has_owner_;
+            pthread_t owner_; // The thread holding the mutex.
+        };
 
 // Forward-declares a static mutex.
 #define GTEST_DECLARE_STATIC_MUTEX_(mutex) \
-  extern ::testing::internal::MutexBase mutex
+    extern ::testing::internal::MutexBase mutex
 
 #if defined(PTHREAD_NULL)
 #define GTEST_INTERNAL_PTHREAD_NULL PTHREAD_NULL
@@ -1764,220 +1829,238 @@ class [[nodiscard]] MutexBase {
 #endif
 
 // Defines and statically (i.e. at link time) initializes a static mutex.
-#define GTEST_DEFINE_STATIC_MUTEX_(mutex)                                   \
-  ::testing::internal::MutexBase mutex = {PTHREAD_MUTEX_INITIALIZER, false, \
-                                          GTEST_INTERNAL_PTHREAD_NULL}
+#define GTEST_DEFINE_STATIC_MUTEX_(mutex)                                      \
+    ::testing::internal::MutexBase mutex = { PTHREAD_MUTEX_INITIALIZER, false, \
+                                             GTEST_INTERNAL_PTHREAD_NULL }
 
-// The Mutex class can only be used for mutexes created at runtime. It
-// shares its API with MutexBase otherwise.
-class [[nodiscard]] Mutex : public MutexBase {
- public:
-  Mutex() {
-    GTEST_CHECK_POSIX_SUCCESS_(pthread_mutex_init(&mutex_, nullptr));
-    has_owner_ = false;
-  }
-  ~Mutex() { GTEST_CHECK_POSIX_SUCCESS_(pthread_mutex_destroy(&mutex_)); }
+        // The Mutex class can only be used for mutexes created at runtime. It
+        // shares its API with MutexBase otherwise.
+        class [[nodiscard]] Mutex : public MutexBase
+        {
+        public:
+            explicit Mutex()
+            {
+                GTEST_CHECK_POSIX_SUCCESS_(pthread_mutex_init(&mutex_, nullptr));
+                has_owner_ = false;
+            }
+            ~Mutex() { GTEST_CHECK_POSIX_SUCCESS_(pthread_mutex_destroy(&mutex_)); }
 
- private:
-  Mutex(const Mutex&) = delete;
-  Mutex& operator=(const Mutex&) = delete;
-};
+        private:
+            Mutex(const Mutex&) = delete;
+            Mutex& operator=(const Mutex&) = delete;
+        };
 
-// We cannot name this class MutexLock because the ctor declaration would
-// conflict with a macro named MutexLock, which is defined on some
-// platforms. That macro is used as a defensive measure to prevent against
-// inadvertent misuses of MutexLock like "MutexLock(&mu)" rather than
-// "MutexLock l(&mu)".  Hence the typedef trick below.
-class [[nodiscard]] GTestMutexLock {
- public:
-  explicit GTestMutexLock(MutexBase& mutex) : mutex_(mutex) { mutex_.lock(); }
-  ~GTestMutexLock() { mutex_.unlock(); }
+        // We cannot name this class MutexLock because the ctor declaration would
+        // conflict with a macro named MutexLock, which is defined on some
+        // platforms. That macro is used as a defensive measure to prevent against
+        // inadvertent misuses of MutexLock like "MutexLock(&mu)" rather than
+        // "MutexLock l(&mu)".  Hence the typedef trick below.
+        class [[nodiscard]] GTestMutexLock
+        {
+        public:
+            explicit GTestMutexLock(MutexBase& mutex) : mutex_(mutex) { mutex_.lock(); }
+            ~GTestMutexLock() { mutex_.unlock(); }
 
- private:
-  MutexBase& mutex_;
+        private:
+            MutexBase& mutex_;
 
-  GTestMutexLock(const GTestMutexLock&) = delete;
-  GTestMutexLock& operator=(const GTestMutexLock&) = delete;
-};
+            GTestMutexLock(const GTestMutexLock&) = delete;
+            GTestMutexLock& operator=(const GTestMutexLock&) = delete;
+        };
 
-typedef GTestMutexLock MutexLock;
+        using MutexLock = GTestMutexLock;
 
-// Helpers for ThreadLocal.
+        // Helpers for ThreadLocal.
 
-// pthread_key_create() requires DeleteThreadLocalValue() to have
-// C-linkage.  Therefore it cannot be templatized to access
-// ThreadLocal<T>.  Hence the need for class
-// ThreadLocalValueHolderBase.
-class GTEST_API_ [[nodiscard]] ThreadLocalValueHolderBase {
- public:
-  virtual ~ThreadLocalValueHolderBase() = default;
-};
+        // pthread_key_create() requires DeleteThreadLocalValue() to have
+        // C-linkage.  Therefore it cannot be templatized to access
+        // ThreadLocal<T>.  Hence the need for class
+        // ThreadLocalValueHolderBase.
+        class GTEST_API_ [[nodiscard]] ThreadLocalValueHolderBase
+        {
+        public:
+            virtual ~ThreadLocalValueHolderBase() = default;
+        };
 
-// Called by pthread to delete thread-local data stored by
-// pthread_setspecific().
-extern "C" inline void DeleteThreadLocalValue(void* value_holder) {
-  delete static_cast<ThreadLocalValueHolderBase*>(value_holder);
-}
+        // Called by pthread to delete thread-local data stored by
+        // pthread_setspecific().
+        extern "C" inline void DeleteThreadLocalValue(void* value_holder)
+        {
+            delete static_cast<ThreadLocalValueHolderBase*>(value_holder);
+        }
 
-// Implements thread-local storage on pthreads-based systems.
-template <typename T>
-class GTEST_API_ [[nodiscard]] ThreadLocal {
- public:
-  ThreadLocal()
-      : key_(CreateKey()), default_factory_(new DefaultValueHolderFactory()) {}
-  explicit ThreadLocal(const T& value)
-      : key_(CreateKey()),
-        default_factory_(new InstanceValueHolderFactory(value)) {}
+        // Implements thread-local storage on pthreads-based systems.
+        template <typename T>
+        class GTEST_API_ [[nodiscard]] ThreadLocal
+        {
+        public:
+            explicit ThreadLocal()
+                : key_(CreateKey()), default_factory_(new DefaultValueHolderFactory()) {}
+            explicit ThreadLocal(const T& value)
+                : key_(CreateKey()),
+                  default_factory_(new InstanceValueHolderFactory(value)) {}
 
-  ~ThreadLocal() {
-    // Destroys the managed object for the current thread, if any.
-    DeleteThreadLocalValue(pthread_getspecific(key_));
+            ~ThreadLocal()
+            {
+                // Destroys the managed object for the current thread, if any.
+                DeleteThreadLocalValue(pthread_getspecific(key_));
 
-    // Releases resources associated with the key.  This will *not*
-    // delete managed objects for other threads.
-    GTEST_CHECK_POSIX_SUCCESS_(pthread_key_delete(key_));
-  }
+                // Releases resources associated with the key.  This will *not*
+                // delete managed objects for other threads.
+                GTEST_CHECK_POSIX_SUCCESS_(pthread_key_delete(key_));
+            }
 
-  T* pointer() { return GetOrCreateValue(); }
-  const T* pointer() const { return GetOrCreateValue(); }
-  const T& get() const { return *pointer(); }
-  void set(const T& value) { *pointer() = value; }
+            T* pointer() { return GetOrCreateValue(); }
+            const T* pointer() const { return GetOrCreateValue(); }
+            const T& get() const { return *pointer(); }
+            void set(const T& value) { *pointer() = value; }
 
- private:
-  // Holds a value of type T.
-  class ValueHolder : public ThreadLocalValueHolderBase {
-   public:
-    ValueHolder() : value_() {}
-    explicit ValueHolder(const T& value) : value_(value) {}
+        private:
+            // Holds a value of type T.
+            class ValueHolder : public ThreadLocalValueHolderBase
+            {
+            public:
+                explicit ValueHolder() : value_() {}
+                explicit ValueHolder(const T& value) : value_(value) {}
 
-    T* pointer() { return &value_; }
+                T* pointer() { return &value_; }
 
-   private:
-    T value_;
-    ValueHolder(const ValueHolder&) = delete;
-    ValueHolder& operator=(const ValueHolder&) = delete;
-  };
+            private:
+                T value_;
+                ValueHolder(const ValueHolder&) = delete;
+                ValueHolder& operator=(const ValueHolder&) = delete;
+            };
 
-  static pthread_key_t CreateKey() {
-    pthread_key_t key;
-    // When a thread exits, DeleteThreadLocalValue() will be called on
-    // the object managed for that thread.
-    GTEST_CHECK_POSIX_SUCCESS_(
-        pthread_key_create(&key, &DeleteThreadLocalValue));
-    return key;
-  }
+            static pthread_key_t CreateKey()
+            {
+                pthread_key_t key;
+                // When a thread exits, DeleteThreadLocalValue() will be called on
+                // the object managed for that thread.
+                GTEST_CHECK_POSIX_SUCCESS_(
+                    pthread_key_create(&key, &DeleteThreadLocalValue));
+                return key;
+            }
 
-  T* GetOrCreateValue() const {
-    ThreadLocalValueHolderBase* const holder =
-        static_cast<ThreadLocalValueHolderBase*>(pthread_getspecific(key_));
-    if (holder != nullptr) {
-      return CheckedDowncastToActualType<ValueHolder>(holder)->pointer();
-    }
+            T* GetOrCreateValue() const
+            {
+                ThreadLocalValueHolderBase* const holder =
+                    static_cast<ThreadLocalValueHolderBase*>(pthread_getspecific(key_));
+                if (holder != nullptr)
+                {
+                    return CheckedDowncastToActualType<ValueHolder>(holder)->pointer();
+                }
 
-    ValueHolder* const new_holder = default_factory_->MakeNewHolder();
-    ThreadLocalValueHolderBase* const holder_base = new_holder;
-    GTEST_CHECK_POSIX_SUCCESS_(pthread_setspecific(key_, holder_base));
-    return new_holder->pointer();
-  }
+                ValueHolder* const new_holder = default_factory_->MakeNewHolder();
+                ThreadLocalValueHolderBase* const holder_base = new_holder;
+                GTEST_CHECK_POSIX_SUCCESS_(pthread_setspecific(key_, holder_base));
+                return new_holder->pointer();
+            }
 
-  class ValueHolderFactory {
-   public:
-    ValueHolderFactory() = default;
-    virtual ~ValueHolderFactory() = default;
-    virtual ValueHolder* MakeNewHolder() const = 0;
+            class ValueHolderFactory
+            {
+            public:
+                explicit ValueHolderFactory() = default;
+                virtual ~ValueHolderFactory() = default;
+                virtual ValueHolder* MakeNewHolder() const = 0;
 
-   private:
-    ValueHolderFactory(const ValueHolderFactory&) = delete;
-    ValueHolderFactory& operator=(const ValueHolderFactory&) = delete;
-  };
+            private:
+                ValueHolderFactory(const ValueHolderFactory&) = delete;
+                ValueHolderFactory& operator=(const ValueHolderFactory&) = delete;
+            };
 
-  class DefaultValueHolderFactory : public ValueHolderFactory {
-   public:
-    DefaultValueHolderFactory() = default;
-    ValueHolder* MakeNewHolder() const override { return new ValueHolder(); }
+            class DefaultValueHolderFactory : public ValueHolderFactory
+            {
+            public:
+                explicit DefaultValueHolderFactory() = default;
+                ValueHolder* MakeNewHolder() const override { return new ValueHolder(); }
 
-   private:
-    DefaultValueHolderFactory(const DefaultValueHolderFactory&) = delete;
-    DefaultValueHolderFactory& operator=(const DefaultValueHolderFactory&) =
-        delete;
-  };
+            private:
+                DefaultValueHolderFactory(const DefaultValueHolderFactory&) = delete;
+                DefaultValueHolderFactory& operator=(const DefaultValueHolderFactory&) =
+                    delete;
+            };
 
-  class InstanceValueHolderFactory : public ValueHolderFactory {
-   public:
-    explicit InstanceValueHolderFactory(const T& value) : value_(value) {}
-    ValueHolder* MakeNewHolder() const override {
-      return new ValueHolder(value_);
-    }
+            class InstanceValueHolderFactory : public ValueHolderFactory
+            {
+            public:
+                explicit InstanceValueHolderFactory(const T& value) : value_(value) {}
+                ValueHolder* MakeNewHolder() const override
+                {
+                    return new ValueHolder(value_);
+                }
 
-   private:
-    const T value_;  // The value for each thread.
+            private:
+                const T value_; // The value for each thread.
 
-    InstanceValueHolderFactory(const InstanceValueHolderFactory&) = delete;
-    InstanceValueHolderFactory& operator=(const InstanceValueHolderFactory&) =
-        delete;
-  };
+                InstanceValueHolderFactory(const InstanceValueHolderFactory&) = delete;
+                InstanceValueHolderFactory& operator=(const InstanceValueHolderFactory&) =
+                    delete;
+            };
 
-  // A key pthreads uses for looking up per-thread values.
-  const pthread_key_t key_;
-  std::unique_ptr<ValueHolderFactory> default_factory_;
+            // A key pthreads uses for looking up per-thread values.
+            const pthread_key_t key_;
+            std::unique_ptr<ValueHolderFactory> default_factory_;
 
-  ThreadLocal(const ThreadLocal&) = delete;
-  ThreadLocal& operator=(const ThreadLocal&) = delete;
-};
+            ThreadLocal(const ThreadLocal&) = delete;
+            ThreadLocal& operator=(const ThreadLocal&) = delete;
+        };
 
-#endif  // GTEST_HAS_MUTEX_AND_THREAD_LOCAL_
+#endif // GTEST_HAS_MUTEX_AND_THREAD_LOCAL_
 
-#else  // GTEST_IS_THREADSAFE
+#else // GTEST_IS_THREADSAFE
 
-// A dummy implementation of synchronization primitives (mutex, lock,
-// and thread-local variable).  Necessary for compiling Google Test where
-// mutex is not supported - using Google Test in multiple threads is not
-// supported on such platforms.
+        // A dummy implementation of synchronization primitives (mutex, lock,
+        // and thread-local variable).  Necessary for compiling Google Test where
+        // mutex is not supported - using Google Test in multiple threads is not
+        // supported on such platforms.
 
-class [[nodiscard]] Mutex {
- public:
-  Mutex() {}
-  void lock() {}
-  void unlock() {}
-  void AssertHeld() const {}
-};
+        class [[nodiscard]] Mutex
+        {
+        public:
+            explicit Mutex() {}
+            void lock() {}
+            void unlock() {}
+            void AssertHeld() const {}
+        };
 
 #define GTEST_DECLARE_STATIC_MUTEX_(mutex) \
-  extern ::testing::internal::Mutex mutex
+    extern ::testing::internal::Mutex mutex
 
 #define GTEST_DEFINE_STATIC_MUTEX_(mutex) ::testing::internal::Mutex mutex
 
-// We cannot name this class MutexLock because the ctor declaration would
-// conflict with a macro named MutexLock, which is defined on some
-// platforms. That macro is used as a defensive measure to prevent against
-// inadvertent misuses of MutexLock like "MutexLock(&mu)" rather than
-// "MutexLock l(&mu)".  Hence the typedef trick below.
-class [[nodiscard]] GTestMutexLock {
- public:
-  explicit GTestMutexLock(Mutex&) {}  // NOLINT
-};
+        // We cannot name this class MutexLock because the ctor declaration would
+        // conflict with a macro named MutexLock, which is defined on some
+        // platforms. That macro is used as a defensive measure to prevent against
+        // inadvertent misuses of MutexLock like "MutexLock(&mu)" rather than
+        // "MutexLock l(&mu)".  Hence the typedef trick below.
+        class [[nodiscard]] GTestMutexLock
+        {
+        public:
+            explicit GTestMutexLock(Mutex&) {} // NOLINT
+        };
 
-typedef GTestMutexLock MutexLock;
+        using MutexLock = GTestMutexLock;
 
-template <typename T>
-class GTEST_API_ [[nodiscard]] ThreadLocal {
- public:
-  ThreadLocal() : value_() {}
-  explicit ThreadLocal(const T& value) : value_(value) {}
-  T* pointer() { return &value_; }
-  const T* pointer() const { return &value_; }
-  const T& get() const { return value_; }
-  void set(const T& value) { value_ = value; }
+        template <typename T>
+        class GTEST_API_ [[nodiscard]] ThreadLocal
+        {
+        public:
+            explicit ThreadLocal() : value_() {}
+            explicit ThreadLocal(const T& value) : value_(value) {}
+            T* pointer() { return &value_; }
+            const T* pointer() const { return &value_; }
+            const T& get() const { return value_; }
+            void set(const T& value) { value_ = value; }
 
- private:
-  T value_;
-};
+        private:
+            T value_;
+        };
 
-#endif  // GTEST_IS_THREADSAFE
+#endif // GTEST_IS_THREADSAFE
 
-// Returns the number of threads running in the process, or 0 to indicate that
-// we cannot detect it.
-GTEST_API_ size_t GetThreadCount();
+        // Returns the number of threads running in the process, or 0 to indicate that
+        // we cannot detect it.
+        GTEST_API_ std::size_t GetThreadCount();
 
 #ifdef GTEST_OS_WINDOWS
 #define GTEST_PATH_SEP_ "\\"
@@ -1985,74 +2068,92 @@ GTEST_API_ size_t GetThreadCount();
 #else
 #define GTEST_PATH_SEP_ "/"
 #define GTEST_HAS_ALT_PATH_SEP_ 0
-#endif  // GTEST_OS_WINDOWS
+#endif // GTEST_OS_WINDOWS
 
-// Utilities for char.
+        // Utilities for char.
 
-// isspace(int ch) and friends accept an unsigned char or EOF.  char
-// may be signed, depending on the compiler (or compiler flags).
-// Therefore we need to cast a char to unsigned char before calling
-// isspace(), etc.
+        // isspace(int ch) and friends accept an unsigned char or EOF.  char
+        // may be signed, depending on the compiler (or compiler flags).
+        // Therefore we need to cast a char to unsigned char before calling
+        // isspace(), etc.
 
-inline bool IsAlpha(char ch) {
-  return isalpha(static_cast<unsigned char>(ch)) != 0;
-}
-inline bool IsAlNum(char ch) {
-  return isalnum(static_cast<unsigned char>(ch)) != 0;
-}
-inline bool IsDigit(char ch) {
-  return isdigit(static_cast<unsigned char>(ch)) != 0;
-}
-inline bool IsLower(char ch) {
-  return islower(static_cast<unsigned char>(ch)) != 0;
-}
-inline bool IsSpace(char ch) {
-  return isspace(static_cast<unsigned char>(ch)) != 0;
-}
-inline bool IsUpper(char ch) {
-  return isupper(static_cast<unsigned char>(ch)) != 0;
-}
-inline bool IsXDigit(char ch) {
-  return isxdigit(static_cast<unsigned char>(ch)) != 0;
-}
+        [[nodiscard]] inline bool IsAlpha(const char ch)
+        {
+            return std::isalpha(static_cast<unsigned char>(ch)) != 0;
+        }
+        [[nodiscard]] inline bool IsAlNum(const char ch)
+        {
+            return std::isalnum(static_cast<unsigned char>(ch)) != 0;
+        }
+        [[nodiscard]] inline bool IsDigit(const char ch)
+        {
+            return std::isdigit(static_cast<unsigned char>(ch)) != 0;
+        }
+        [[nodiscard]] inline bool IsLower(const char ch)
+        {
+            return std::islower(static_cast<unsigned char>(ch)) != 0;
+        }
+        [[nodiscard]] inline bool IsSpace(const char ch)
+        {
+            return std::isspace(static_cast<unsigned char>(ch)) != 0;
+        }
+        [[nodiscard]] inline bool IsUpper(const char ch)
+        {
+            return std::isupper(static_cast<unsigned char>(ch)) != 0;
+        }
+        [[nodiscard]] inline bool IsXDigit(const char ch)
+        {
+            return std::isxdigit(static_cast<unsigned char>(ch)) != 0;
+        }
 #ifdef __cpp_lib_char8_t
-inline bool IsXDigit(char8_t ch) {
-  return isxdigit(static_cast<unsigned char>(ch)) != 0;
-}
+        [[nodiscard]] inline bool IsXDigit(const char8_t ch)
+        {
+            return std::isxdigit(static_cast<unsigned char>(ch)) != 0;
+        }
 #endif
-inline bool IsXDigit(char16_t ch) {
-  const unsigned char low_byte = static_cast<unsigned char>(ch);
-  return ch == low_byte && isxdigit(low_byte) != 0;
-}
-inline bool IsXDigit(char32_t ch) {
-  const unsigned char low_byte = static_cast<unsigned char>(ch);
-  return ch == low_byte && isxdigit(low_byte) != 0;
-}
-inline bool IsXDigit(wchar_t ch) {
-  const unsigned char low_byte = static_cast<unsigned char>(ch);
-  return ch == low_byte && isxdigit(low_byte) != 0;
-}
+        [[nodiscard]] inline bool IsXDigit(const char16_t ch)
+        {
+            const unsigned char low_byte = static_cast<unsigned char>(ch);
+            return (ch == low_byte) && (std::isxdigit(low_byte) != 0);
+        }
+        [[nodiscard]] inline bool IsXDigit(const char32_t ch)
+        {
+            const unsigned char low_byte = static_cast<unsigned char>(ch);
+            return (ch == low_byte) && (std::isxdigit(low_byte) != 0);
+        }
+        [[nodiscard]] inline bool IsXDigit(const wchar_t ch)
+        {
+            const unsigned char low_byte = static_cast<unsigned char>(ch);
+            return (ch == low_byte) && (std::isxdigit(low_byte) != 0);
+        }
 
-inline char ToLower(char ch) {
-  return static_cast<char>(tolower(static_cast<unsigned char>(ch)));
-}
-inline char ToUpper(char ch) {
-  return static_cast<char>(toupper(static_cast<unsigned char>(ch)));
-}
+        [[nodiscard]] inline char ToLower(const char ch)
+        {
+            return static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+        }
+        [[nodiscard]] inline char ToUpper(const char ch)
+        {
+            return static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+        }
 
-inline std::string StripTrailingSpaces(std::string str) {
-  std::string::iterator it = str.end();
-  while (it != str.begin() && IsSpace(*--it)) it = str.erase(it);
-  return str;
-}
+        inline std::string StripTrailingSpaces(std::string str)
+        {
+            std::string::iterator it = str.end();
+            while ((it != str.begin()) && IsSpace(*--it))
+            {
+                it = str.erase(it);
+            }
+            return str;
+        }
 
-// The testing::internal::posix namespace holds wrappers for common
-// POSIX functions.  These wrappers hide the differences between
-// Windows/MSVC and POSIX systems.  Since some compilers define these
-// standard functions as macros, the wrapper cannot have the same name
-// as the wrapped function.
+        // The testing::internal::posix namespace holds wrappers for common
+        // POSIX functions.  These wrappers hide the differences between
+        // Windows/MSVC and POSIX systems.  Since some compilers define these
+        // standard functions as macros, the wrapper cannot have the same name
+        // as the wrapped function.
 
-namespace posix {
+        namespace posix
+        {
 
 // File system porting.
 // Note: Not every I/O-related function is related to file systems, so don't
@@ -2060,90 +2161,94 @@ namespace posix {
 // always be available in order to detect if a pipe points to a terminal.
 #ifdef GTEST_OS_WINDOWS
 
-typedef struct _stat StatStruct;
+            using StatStruct = struct _stat;
 
 #ifdef GTEST_OS_WINDOWS_MOBILE
-inline int FileNo(FILE* file) { return reinterpret_cast<int>(_fileno(file)); }
+            inline int FileNo(FILE* file) { return reinterpret_cast<int>(_fileno(file)); }
 // Stat(), RmDir(), and IsDir() are not needed on Windows CE at this
 // time and thus not defined there.
 #else
-inline int FileNo(FILE* file) { return _fileno(file); }
+            inline int FileNo(FILE* file) { return _fileno(file); }
 #if GTEST_HAS_FILE_SYSTEM
-inline int Stat(const char* path, StatStruct* buf) { return _stat(path, buf); }
-inline int RmDir(const char* dir) { return _rmdir(dir); }
-inline bool IsDir(const StatStruct& st) { return (_S_IFDIR & st.st_mode) != 0; }
+            inline int Stat(const char* path, StatStruct* buf) { return _stat(path, buf); }
+            inline int RmDir(const char* dir) { return _rmdir(dir); }
+            inline bool IsDir(const StatStruct& st) { return (_S_IFDIR & st.st_mode) != 0; }
 #endif
-#endif  // GTEST_OS_WINDOWS_MOBILE
+#endif // GTEST_OS_WINDOWS_MOBILE
 
 #elif defined(GTEST_OS_ESP8266)
-typedef struct stat StatStruct;
+            using StatStruct = struct stat;
 
-inline int FileNo(FILE* file) { return fileno(file); }
+            inline int FileNo(FILE* file) { return fileno(file); }
 #if GTEST_HAS_FILE_SYSTEM
-inline int Stat(const char* path, StatStruct* buf) {
-  // stat function not implemented on ESP8266
-  return 0;
-}
-inline int RmDir(const char* dir) { return rmdir(dir); }
-inline bool IsDir(const StatStruct& st) { return S_ISDIR(st.st_mode); }
+            inline int Stat(const char* path, StatStruct* buf)
+            {
+                // stat function not implemented on ESP8266
+                return 0;
+            }
+            inline int RmDir(const char* dir) { return rmdir(dir); }
+            inline bool IsDir(const StatStruct& st) { return S_ISDIR(st.st_mode); }
 #endif
 
 #else
 
-typedef struct stat StatStruct;
+            using StatStruct = struct stat;
 
-inline int FileNo(FILE* file) { return fileno(file); }
+            inline int FileNo(FILE* file) { return fileno(file); }
 #if GTEST_HAS_FILE_SYSTEM
-inline int Stat(const char* path, StatStruct* buf) { return stat(path, buf); }
+            inline int Stat(const char* path, StatStruct* buf) { return stat(path, buf); }
 #ifdef GTEST_OS_QURT
-// QuRT doesn't support any directory functions, including rmdir
-inline int RmDir(const char*) { return 0; }
+            // QuRT doesn't support any directory functions, including rmdir
+            inline int RmDir(const char*) { return 0; }
 #else
-inline int RmDir(const char* dir) { return rmdir(dir); }
+            inline int RmDir(const char* dir) { return rmdir(dir); }
 #endif
-inline bool IsDir(const StatStruct& st) { return S_ISDIR(st.st_mode); }
+            inline bool IsDir(const StatStruct& st) { return S_ISDIR(st.st_mode); }
 #endif
 
-#endif  // GTEST_OS_WINDOWS
+#endif // GTEST_OS_WINDOWS
 
-// Other functions with a different name on Windows.
+            // Other functions with a different name on Windows.
 
 #ifdef GTEST_OS_WINDOWS
 
 #if defined(GTEST_OS_WINDOWS_MOBILE) || defined(GTEST_OS_ZOS) || \
     defined(GTEST_OS_IOS) || defined(GTEST_OS_WINDOWS_PHONE) ||  \
     defined(GTEST_OS_WINDOWS_RT) || defined(ESP_PLATFORM)
-inline int DoIsATTY(int /* fd */) { return 0; }
+            inline int DoIsATTY([[maybe_unused]] int fd) { return 0; }
 #else
-inline int DoIsATTY(int fd) { return _isatty(fd); }
-#endif  // GTEST_OS_WINDOWS_MOBILE
-inline int StrCaseCmp(const char* s1, const char* s2) {
-  return _stricmp(s1, s2);
-}
+            inline int DoIsATTY(int fd) { return _isatty(fd); }
+#endif // GTEST_OS_WINDOWS_MOBILE
+            inline int StrCaseCmp(const char* s1, const char* s2)
+            {
+                return _stricmp(s1, s2);
+            }
 
 #else
 
-inline int DoIsATTY(int fd) { return isatty(fd); }
-inline int StrCaseCmp(const char* s1, const char* s2) {
-  return strcasecmp(s1, s2);
-}
+            inline int DoIsATTY(int fd) { return isatty(fd); }
+            inline int StrCaseCmp(const char* s1, const char* s2)
+            {
+                return strcasecmp(s1, s2);
+            }
 
-#endif  // GTEST_OS_WINDOWS
+#endif // GTEST_OS_WINDOWS
 
-inline int IsATTY(int fd) {
-  // DoIsATTY might change errno (for example ENOTTY in case you redirect stdout
-  // to a file on Linux), which is unexpected, so save the previous value, and
-  // restore it after the call.
-  int savedErrno = errno;
-  int isAttyValue = DoIsATTY(fd);
-  errno = savedErrno;
+            inline int IsATTY(int fd)
+            {
+                // DoIsATTY might change errno (for example ENOTTY in case you redirect stdout
+                // to a file on Linux), which is unexpected, so save the previous value, and
+                // restore it after the call.
+                int savedErrno = errno;
+                int isAttyValue = DoIsATTY(fd);
+                errno = savedErrno;
 
-  return isAttyValue;
-}
+                return isAttyValue;
+            }
 
-// Functions deprecated by MSVC 8.0.
+            // Functions deprecated by MSVC 8.0.
 
-GTEST_DISABLE_DEPRECATED_PUSH_()
+            GTEST_DISABLE_DEPRECATED_PUSH_()
 
 // ChDir(), FReopen(), FDOpen(), Read(), Write(), Close(), and
 // StrError() aren't needed on Windows CE at this time and thus not
@@ -2153,91 +2258,101 @@ GTEST_DISABLE_DEPRECATED_PUSH_()
     !defined(GTEST_OS_WINDOWS_RT) && !defined(GTEST_OS_WINDOWS_GAMES) &&     \
     !defined(GTEST_OS_ESP8266) && !defined(GTEST_OS_XTENSA) &&               \
     !defined(GTEST_OS_QURT)
-inline int ChDir(const char* dir) {
+            inline int ChDir(const char* dir)
+            {
 #ifdef GTEST_OS_WINDOWS
-  return _chdir(dir);
+                return _chdir(dir);
 #else
-  return chdir(dir);
+                return chdir(dir);
 #endif
-}
+            }
 #endif
-inline FILE* FOpen(const char* path, const char* mode) {
+            inline FILE* FOpen(const char* path, const char* mode)
+            {
 #if defined(GTEST_OS_WINDOWS) && !defined(GTEST_OS_WINDOWS_MINGW)
-  struct wchar_codecvt : public std::codecvt<wchar_t, char, std::mbstate_t> {};
-  std::wstring_convert<wchar_codecvt> converter;
-  std::wstring wide_path = converter.from_bytes(path);
-  std::wstring wide_mode = converter.from_bytes(mode);
-  return _wfopen(wide_path.c_str(), wide_mode.c_str());
-#else   // GTEST_OS_WINDOWS && !GTEST_OS_WINDOWS_MINGW
-  return fopen(path, mode);
-#endif  // GTEST_OS_WINDOWS && !GTEST_OS_WINDOWS_MINGW
-}
+                struct wchar_codecvt : public std::codecvt<wchar_t, char, std::mbstate_t>
+                {
+                };
+                std::wstring_convert<wchar_codecvt> converter;
+                std::wstring wide_path = converter.from_bytes(path);
+                std::wstring wide_mode = converter.from_bytes(mode);
+                return _wfopen(wide_path.c_str(), wide_mode.c_str());
+#else  // GTEST_OS_WINDOWS && !GTEST_OS_WINDOWS_MINGW
+                return std::fopen(path, mode);
+#endif // GTEST_OS_WINDOWS && !GTEST_OS_WINDOWS_MINGW
+            }
 #if !defined(GTEST_OS_WINDOWS_MOBILE) && !defined(GTEST_OS_QURT)
-inline FILE* FReopen(const char* path, const char* mode, FILE* stream) {
-  return freopen(path, mode, stream);
-}
-inline FILE* FDOpen(int fd, const char* mode) {
+            inline FILE* FReopen(const char* path, const char* mode, FILE* stream)
+            {
+                return std::freopen(path, mode, stream);
+            }
+            inline FILE* FDOpen(int fd, const char* mode)
+            {
 #ifdef GTEST_OS_WINDOWS
-  return _fdopen(fd, mode);
+                return _fdopen(fd, mode);
 #else
-  return fdopen(fd, mode);
+                return fdopen(fd, mode);
 #endif
-}
-#endif  // !GTEST_OS_WINDOWS_MOBILE && !GTEST_OS_QURT
-inline int FClose(FILE* fp) { return fclose(fp); }
+            }
+#endif // !GTEST_OS_WINDOWS_MOBILE && !GTEST_OS_QURT
+            inline int FClose(FILE* fp) { return std::fclose(fp); }
 #if !defined(GTEST_OS_WINDOWS_MOBILE) && !defined(GTEST_OS_QURT)
-inline int Read(int fd, void* buf, unsigned int count) {
+            inline int Read(int fd, void* buf, unsigned int count)
+            {
 #ifdef GTEST_OS_WINDOWS
-  return static_cast<int>(_read(fd, buf, count));
+                return static_cast<int>(_read(fd, buf, count));
 #else
-  return static_cast<int>(read(fd, buf, count));
+                return static_cast<int>(read(fd, buf, count));
 #endif
-}
-inline int Write(int fd, const void* buf, unsigned int count) {
+            }
+            inline int Write(int fd, const void* buf, unsigned int count)
+            {
 #ifdef GTEST_OS_WINDOWS
-  return static_cast<int>(_write(fd, buf, count));
+                return static_cast<int>(_write(fd, buf, count));
 #else
-  return static_cast<int>(write(fd, buf, count));
+                return static_cast<int>(write(fd, buf, count));
 #endif
-}
-inline int Close(int fd) {
+            }
+            inline int Close(int fd)
+            {
 #ifdef GTEST_OS_WINDOWS
-  return _close(fd);
+                return _close(fd);
 #else
-  return close(fd);
+                return close(fd);
 #endif
-}
-#endif  // !GTEST_OS_WINDOWS_MOBILE && !GTEST_OS_QURT
-#endif  // GTEST_HAS_FILE_SYSTEM
+            }
+#endif // !GTEST_OS_WINDOWS_MOBILE && !GTEST_OS_QURT
+#endif // GTEST_HAS_FILE_SYSTEM
 
 #if !defined(GTEST_OS_WINDOWS_MOBILE) && !defined(GTEST_OS_QURT)
-inline const char* StrError(int errnum) { return strerror(errnum); }
-#endif  // !GTEST_OS_WINDOWS_MOBILE && !GTEST_OS_QURT
+            inline const char* StrError(int errnum) { return std::strerror(errnum); }
+#endif // !GTEST_OS_WINDOWS_MOBILE && !GTEST_OS_QURT
 
-inline const char* GetEnv(const char* name) {
+            inline const char* GetEnv(const char* name)
+            {
 #if defined(GTEST_OS_WINDOWS_MOBILE) || defined(GTEST_OS_WINDOWS_PHONE) || \
     defined(GTEST_OS_ESP8266) || defined(GTEST_OS_XTENSA) ||               \
     defined(GTEST_OS_QURT)
-  // We are on an embedded platform, which has no environment variables.
-  static_cast<void>(name);  // To prevent 'unused argument' warning.
-  return nullptr;
+                // We are on an embedded platform, which has no environment variables.
+                static_cast<void>(name); // To prevent 'unused argument' warning.
+                return nullptr;
 #else
-  return getenv(name);
+                return getenv(name);
 #endif
-}
+            }
 
-GTEST_DISABLE_DEPRECATED_POP_()
+            GTEST_DISABLE_DEPRECATED_POP_()
 
 #ifdef GTEST_OS_WINDOWS_MOBILE
-// Windows CE has no C library. The abort() function is used in
-// several places in Google Test. This implementation provides a reasonable
-// imitation of standard behaviour.
-[[noreturn]] void Abort();
+            // Windows CE has no C library. The abort() function is used in
+            // several places in Google Test. This implementation provides a reasonable
+            // imitation of standard behaviour.
+            [[noreturn]] void Abort();
 #else
-[[noreturn]] inline void Abort() { abort(); }
-#endif  // GTEST_OS_WINDOWS_MOBILE
+            [[noreturn]] inline void Abort() { std::abort(); }
+#endif // GTEST_OS_WINDOWS_MOBILE
 
-}  // namespace posix
+        } // namespace posix
 
 // MSVC "deprecates" snprintf and issues warnings wherever it is used.  In
 // order to avoid these warnings, we need to use _snprintf or _snprintf_s on
@@ -2247,7 +2362,7 @@ GTEST_DISABLE_DEPRECATED_POP_()
 #if defined(_MSC_VER) && !defined(GTEST_OS_WINDOWS_MOBILE)
 // MSVC 2005 and above support variadic macros.
 #define GTEST_SNPRINTF_(buffer, size, format, ...) \
-  _snprintf_s(buffer, size, size, format, __VA_ARGS__)
+    _snprintf_s(buffer, size, size, format, __VA_ARGS__)
 #elif defined(_MSC_VER)
 // Windows CE does not define _snprintf_s
 #define GTEST_SNPRINTF_ _snprintf
@@ -2255,50 +2370,53 @@ GTEST_DISABLE_DEPRECATED_POP_()
 #define GTEST_SNPRINTF_ snprintf
 #endif
 
-// This template class serves as a compile-time function from size to
-// type.  It maps a size in bytes to a primitive type with that
-// size. e.g.
-//
-//   TypeWithSize<4>::UInt
-//
-// is typedef-ed to be unsigned int (unsigned integer made up of 4
-// bytes).
-//
-// Such functionality should belong to STL, but I cannot find it
-// there.
-//
-// Google Test uses this class in the implementation of floating-point
-// comparison.
-//
-// For now it only handles UInt (unsigned int) as that's all Google Test
-// needs.  Other types can be easily added in the future if need
-// arises.
-template <size_t size>
-class [[nodiscard]] TypeWithSize {
- public:
-  // This prevents the user from using TypeWithSize<N> with incorrect
-  // values of N.
-  using UInt = void;
-};
+        // This template class serves as a compile-time function from size to
+        // type.  It maps a size in bytes to a primitive type with that
+        // size. e.g.
+        //
+        //   TypeWithSize<4>::UInt
+        //
+        // is typedef-ed to be unsigned int (unsigned integer made up of 4
+        // bytes).
+        //
+        // Such functionality should belong to STL, but I cannot find it
+        // there.
+        //
+        // Google Test uses this class in the implementation of floating-point
+        // comparison.
+        //
+        // For now it only handles UInt (unsigned int) as that's all Google Test
+        // needs.  Other types can be easily added in the future if need
+        // arises.
+        template <std::size_t size>
+        class [[nodiscard]] TypeWithSize
+        {
+        public:
+            // This prevents the user from using TypeWithSize<N> with incorrect
+            // values of N.
+            using UInt = void;
+        };
 
-// The specialization for size 4.
-template <>
-class [[nodiscard]] TypeWithSize<4> {
- public:
-  using Int = std::int32_t;
-  using UInt = std::uint32_t;
-};
+        // The specialization for size 4.
+        template <>
+        class [[nodiscard]] TypeWithSize<4>
+        {
+        public:
+            using Int = std::int32_t;
+            using UInt = std::uint32_t;
+        };
 
-// The specialization for size 8.
-template <>
-class [[nodiscard]] TypeWithSize<8> {
- public:
-  using Int = std::int64_t;
-  using UInt = std::uint64_t;
-};
+        // The specialization for size 8.
+        template <>
+        class [[nodiscard]] TypeWithSize<8>
+        {
+        public:
+            using Int = std::int64_t;
+            using UInt = std::uint64_t;
+        };
 
-// Integer types of known sizes.
-using TimeInMillis = int64_t;  // Represents time in milliseconds.
+        // Integer types of known sizes.
+        using TimeInMillis = std::int64_t; // Represents time in milliseconds.
 
 // Utilities for command line flags and environment variables.
 
@@ -2306,77 +2424,83 @@ using TimeInMillis = int64_t;  // Represents time in milliseconds.
 #if !defined(GTEST_FLAG)
 #define GTEST_FLAG_NAME_(name) gtest_##name
 #define GTEST_FLAG(name) FLAGS_gtest_##name
-#endif  // !defined(GTEST_FLAG)
+#endif // !defined(GTEST_FLAG)
 
 // Pick a command line flags implementation.
 #ifdef GTEST_INTERNAL_HAS_ABSL_FLAGS
 
 // Macros for defining flags.
 #define GTEST_DEFINE_bool_(name, default_val, doc) \
-  ABSL_FLAG(bool, GTEST_FLAG_NAME_(name), default_val, doc)
+    ABSL_FLAG(bool, GTEST_FLAG_NAME_(name), default_val, doc)
 #define GTEST_DEFINE_int32_(name, default_val, doc) \
-  ABSL_FLAG(int32_t, GTEST_FLAG_NAME_(name), default_val, doc)
+    ABSL_FLAG(std::int32_t, GTEST_FLAG_NAME_(name), default_val, doc)
 #define GTEST_DEFINE_string_(name, default_val, doc) \
-  ABSL_FLAG(std::string, GTEST_FLAG_NAME_(name), default_val, doc)
+    ABSL_FLAG(std::string, GTEST_FLAG_NAME_(name), default_val, doc)
 
 // Macros for declaring flags.
 #define GTEST_DECLARE_bool_(name) \
-  GTEST_API_ ABSL_DECLARE_FLAG(bool, GTEST_FLAG_NAME_(name))
+    GTEST_API_ ABSL_DECLARE_FLAG(bool, GTEST_FLAG_NAME_(name))
 #define GTEST_DECLARE_int32_(name) \
-  GTEST_API_ ABSL_DECLARE_FLAG(int32_t, GTEST_FLAG_NAME_(name))
+    GTEST_API_ ABSL_DECLARE_FLAG(std::int32_t, GTEST_FLAG_NAME_(name))
 #define GTEST_DECLARE_string_(name) \
-  GTEST_API_ ABSL_DECLARE_FLAG(std::string, GTEST_FLAG_NAME_(name))
+    GTEST_API_ ABSL_DECLARE_FLAG(std::string, GTEST_FLAG_NAME_(name))
 
 #define GTEST_FLAG_SAVER_ ::absl::FlagSaver
 
 #define GTEST_FLAG_GET(name) ::absl::GetFlag(GTEST_FLAG(name))
 #define GTEST_FLAG_SET(name, value) \
-  (void)(::absl::SetFlag(&GTEST_FLAG(name), value))
+    (void)(::absl::SetFlag(&GTEST_FLAG(name), value))
 #define GTEST_USE_OWN_FLAGFILE_FLAG_ 0
 
 #undef GTEST_INTERNAL_HAS_ABSL_FLAGS
-#else  // ndef GTEST_INTERNAL_HAS_ABSL_FLAGS
+#else // ndef GTEST_INTERNAL_HAS_ABSL_FLAGS
 
 // Macros for defining flags.
-#define GTEST_DEFINE_bool_(name, default_val, doc)  \
-  GTEST_DECLARE_bool_(name);                        \
-  namespace testing {                               \
-  GTEST_API_ bool GTEST_FLAG(name) = (default_val); \
-  }                                                 \
-  static_assert(true, "no-op to require trailing semicolon")
-#define GTEST_DEFINE_int32_(name, default_val, doc)         \
-  GTEST_DECLARE_int32_(name);                               \
-  namespace testing {                                       \
-  GTEST_API_ std::int32_t GTEST_FLAG(name) = (default_val); \
-  }                                                         \
-  static_assert(true, "no-op to require trailing semicolon")
-#define GTEST_DEFINE_string_(name, default_val, doc)         \
-  GTEST_DECLARE_string_(name);                               \
-  namespace testing {                                        \
-  GTEST_API_ ::std::string GTEST_FLAG(name) = (default_val); \
-  }                                                          \
-  static_assert(true, "no-op to require trailing semicolon")
+#define GTEST_DEFINE_bool_(name, default_val, doc)        \
+    GTEST_DECLARE_bool_(name);                            \
+    namespace testing                                     \
+    {                                                     \
+        GTEST_API_ bool GTEST_FLAG(name) = (default_val); \
+    }                                                     \
+    static_assert(true, "no-op to require trailing semicolon")
+#define GTEST_DEFINE_int32_(name, default_val, doc)               \
+    GTEST_DECLARE_int32_(name);                                   \
+    namespace testing                                             \
+    {                                                             \
+        GTEST_API_ std::int32_t GTEST_FLAG(name) = (default_val); \
+    }                                                             \
+    static_assert(true, "no-op to require trailing semicolon")
+#define GTEST_DEFINE_string_(name, default_val, doc)               \
+    GTEST_DECLARE_string_(name);                                   \
+    namespace testing                                              \
+    {                                                              \
+        GTEST_API_ ::std::string GTEST_FLAG(name) = (default_val); \
+    }                                                              \
+    static_assert(true, "no-op to require trailing semicolon")
 
 // Macros for declaring flags.
 //
 // We also need to declare the flag in the public namespace to avoid triggering
 // -Wmissing-variable-declarations warnings, as reported here:
 // https://github.com/google/googletest/issues/4897
-#define GTEST_DECLARE_bool_(name)          \
-  namespace testing {                      \
-  GTEST_API_ extern bool GTEST_FLAG(name); \
-  }                                        \
-  static_assert(true, "no-op to require trailing semicolon")
-#define GTEST_DECLARE_int32_(name)                 \
-  namespace testing {                              \
-  GTEST_API_ extern std::int32_t GTEST_FLAG(name); \
-  }                                                \
-  static_assert(true, "no-op to require trailing semicolon")
-#define GTEST_DECLARE_string_(name)                 \
-  namespace testing {                               \
-  GTEST_API_ extern ::std::string GTEST_FLAG(name); \
-  }                                                 \
-  static_assert(true, "no-op to require trailing semicolon")
+#define GTEST_DECLARE_bool_(name)                \
+    namespace testing                            \
+    {                                            \
+        GTEST_API_ extern bool GTEST_FLAG(name); \
+    }                                            \
+    static_assert(true, "no-op to require trailing semicolon")
+#define GTEST_DECLARE_int32_(name)                       \
+    namespace testing                                    \
+    {                                                    \
+        GTEST_API_ extern std::int32_t GTEST_FLAG(name); \
+    }                                                    \
+    static_assert(true, "no-op to require trailing semicolon")
+#define GTEST_DECLARE_string_(name)                       \
+    namespace testing                                     \
+    {                                                     \
+        GTEST_API_ extern ::std::string GTEST_FLAG(name); \
+    }                                                     \
+    static_assert(true, "no-op to require trailing semicolon")
 
 #define GTEST_FLAG_SAVER_ ::testing::internal::GTestFlagSaver
 
@@ -2384,33 +2508,33 @@ using TimeInMillis = int64_t;  // Represents time in milliseconds.
 #define GTEST_FLAG_SET(name, value) (void)(::testing::GTEST_FLAG(name) = value)
 #define GTEST_USE_OWN_FLAGFILE_FLAG_ 1
 
-#endif  // GTEST_INTERNAL_HAS_ABSL_FLAGS
+#endif // GTEST_INTERNAL_HAS_ABSL_FLAGS
 
 // Thread annotations
 #if !defined(GTEST_EXCLUSIVE_LOCK_REQUIRED_)
 #define GTEST_EXCLUSIVE_LOCK_REQUIRED_(locks)
 #define GTEST_LOCK_EXCLUDED_(locks)
-#endif  // !defined(GTEST_EXCLUSIVE_LOCK_REQUIRED_)
+#endif // !defined(GTEST_EXCLUSIVE_LOCK_REQUIRED_)
 
-// Parses 'str' for a 32-bit signed integer.  If successful, writes the result
-// to *value and returns true; otherwise leaves *value unchanged and returns
-// false.
-GTEST_API_ bool ParseInt32(const Message& src_text, const char* str,
-                           int32_t* value);
+        // Parses 'str' for a 32-bit signed integer.  If successful, writes the result
+        // to *value and returns true; otherwise leaves *value unchanged and returns
+        // false.
+        GTEST_API_ bool ParseInt32(const Message& src_text, const char* str,
+                                   std::int32_t* value);
 
-// Parses a bool/int32_t/string from the environment variable
-// corresponding to the given Google Test flag.
-bool BoolFromGTestEnv(const char* flag, bool default_val);
-GTEST_API_ int32_t Int32FromGTestEnv(const char* flag, int32_t default_val);
-std::string OutputFlagAlsoCheckEnvVar();
-const char* StringFromGTestEnv(const char* flag, const char* default_val);
+        // Parses a bool/int32_t/string from the environment variable
+        // corresponding to the given Google Test flag.
+        bool BoolFromGTestEnv(const char* flag, bool default_val);
+        GTEST_API_ std::int32_t Int32FromGTestEnv(const char* flag, std::int32_t default_val);
+        std::string OutputFlagAlsoCheckEnvVar();
+        const char* StringFromGTestEnv(const char* flag, const char* default_val);
 
-}  // namespace internal
-}  // namespace testing
+    } // namespace internal
+} // namespace testing
 
 #if GTEST_INTERNAL_HAVE_CPP_ATTRIBUTE(clang::annotate)
 #define GTEST_INTERNAL_DEPRECATE_AND_INLINE(msg) \
-  [[deprecated(msg), clang::annotate("inline-me")]]
+    [[deprecated(msg), clang::annotate("inline-me")]]
 #else
 #define GTEST_INTERNAL_DEPRECATE_AND_INLINE(msg) [[deprecated(msg)]]
 #endif
@@ -2418,7 +2542,7 @@ const char* StringFromGTestEnv(const char* flag, const char* default_val);
 #if defined(__cpp_lib_span) || (GTEST_INTERNAL_HAS_INCLUDE(<span>) && \
                                 GTEST_INTERNAL_CPLUSPLUS_LANG >= 202002L)
 #define GTEST_INTERNAL_HAS_STD_SPAN 1
-#endif  // __cpp_lib_span
+#endif // __cpp_lib_span
 
 #ifndef GTEST_INTERNAL_HAS_STD_SPAN
 #define GTEST_INTERNAL_HAS_STD_SPAN 0
@@ -2428,20 +2552,24 @@ const char* StringFromGTestEnv(const char* flag, const char* default_val);
 // Always use absl::string_view for Matcher<> specializations if googletest
 // is built with absl support.
 #include "absl/strings/string_view.h"
-namespace testing {
-namespace internal {
-using StringView = ::absl::string_view;
-}  // namespace internal
-}  // namespace testing
+namespace testing
+{
+    namespace internal
+    {
+        using StringView = ::absl::string_view;
+    } // namespace internal
+} // namespace testing
 #else
 // Otherwise for C++17 and higher use std::string_view for Matcher<>
 // specializations.
-namespace testing {
-namespace internal {
-using StringView = std::string_view;
-}  // namespace internal
-}  // namespace testing
-#endif  // GTEST_HAS_ABSL
+namespace testing
+{
+    namespace internal
+    {
+        using StringView = std::string_view;
+    } // namespace internal
+} // namespace testing
+#endif // GTEST_HAS_ABSL
 #define GTEST_INTERNAL_HAS_STRING_VIEW 1
 
 #if defined(__cpp_lib_three_way_comparison)
@@ -2450,4 +2578,4 @@ using StringView = std::string_view;
 #define GTEST_INTERNAL_HAS_COMPARE_LIB 0
 #endif
 
-#endif  // GOOGLETEST_INCLUDE_GTEST_INTERNAL_GTEST_PORT_H_
+#endif // GOOGLETEST_INCLUDE_GTEST_INTERNAL_GTEST_PORT_H_

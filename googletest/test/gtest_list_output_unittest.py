@@ -52,30 +52,30 @@ EXPECTED_XML = """<\?xml version="1.0" encoding="UTF-8"\?>
     <testcase name="Test2" file=".*gtest_list_output_unittest_.cc" line="45" />
   </testsuite>
   <testsuite name="FooTestFixture" tests="2">
-    <testcase name="Test3" file=".*gtest_list_output_unittest_.cc" line="48" />
-    <testcase name="Test4" file=".*gtest_list_output_unittest_.cc" line="49" />
+    <testcase name="Test3" file=".*gtest_list_output_unittest_.cc" line="50" />
+    <testcase name="Test4" file=".*gtest_list_output_unittest_.cc" line="51" />
   </testsuite>
   <testsuite name="TypedTest/0" tests="2">
-    <testcase name="Test7" type_param="int" file=".*gtest_list_output_unittest_.cc" line="60" />
-    <testcase name="Test8" type_param="int" file=".*gtest_list_output_unittest_.cc" line="61" />
+    <testcase name="Test7" type_param="int" file=".*gtest_list_output_unittest_.cc" line="66" />
+    <testcase name="Test8" type_param="int" file=".*gtest_list_output_unittest_.cc" line="67" />
   </testsuite>
   <testsuite name="TypedTest/1" tests="2">
-    <testcase name="Test7" type_param="bool" file=".*gtest_list_output_unittest_.cc" line="60" />
-    <testcase name="Test8" type_param="bool" file=".*gtest_list_output_unittest_.cc" line="61" />
+    <testcase name="Test7" type_param="bool" file=".*gtest_list_output_unittest_.cc" line="66" />
+    <testcase name="Test8" type_param="bool" file=".*gtest_list_output_unittest_.cc" line="67" />
   </testsuite>
   <testsuite name="Single/TypeParameterizedTestSuite/0" tests="2">
-    <testcase name="Test9" type_param="int" file=".*gtest_list_output_unittest_.cc" line="66" />
-    <testcase name="Test10" type_param="int" file=".*gtest_list_output_unittest_.cc" line="67" />
+    <testcase name="Test9" type_param="int" file=".*gtest_list_output_unittest_.cc" line="74" />
+    <testcase name="Test10" type_param="int" file=".*gtest_list_output_unittest_.cc" line="75" />
   </testsuite>
   <testsuite name="Single/TypeParameterizedTestSuite/1" tests="2">
-    <testcase name="Test9" type_param="bool" file=".*gtest_list_output_unittest_.cc" line="66" />
-    <testcase name="Test10" type_param="bool" file=".*gtest_list_output_unittest_.cc" line="67" />
+    <testcase name="Test9" type_param="bool" file=".*gtest_list_output_unittest_.cc" line="74" />
+    <testcase name="Test10" type_param="bool" file=".*gtest_list_output_unittest_.cc" line="75" />
   </testsuite>
   <testsuite name="ValueParam/ValueParamTest" tests="4">
-    <testcase name="Test5/0" value_param="33" file=".*gtest_list_output_unittest_.cc" line="52" />
-    <testcase name="Test5/1" value_param="42" file=".*gtest_list_output_unittest_.cc" line="52" />
-    <testcase name="Test6/0" value_param="33" file=".*gtest_list_output_unittest_.cc" line="53" />
-    <testcase name="Test6/1" value_param="42" file=".*gtest_list_output_unittest_.cc" line="53" />
+    <testcase name="Test5/0" value_param="33" file=".*gtest_list_output_unittest_.cc" line="56" />
+    <testcase name="Test5/1" value_param="42" file=".*gtest_list_output_unittest_.cc" line="56" />
+    <testcase name="Test6/0" value_param="33" file=".*gtest_list_output_unittest_.cc" line="57" />
+    <testcase name="Test6/1" value_param="42" file=".*gtest_list_output_unittest_.cc" line="57" />
   </testsuite>
 </testsuites>
 """
@@ -107,12 +107,12 @@ EXPECTED_JSON = """{
         {
           "name": "Test3",
           "file": ".*gtest_list_output_unittest_.cc",
-          "line": 48
+          "line": 50
         },
         {
           "name": "Test4",
           "file": ".*gtest_list_output_unittest_.cc",
-          "line": 49
+          "line": 51
         }
       \]
     },
@@ -124,13 +124,13 @@ EXPECTED_JSON = """{
           "name": "Test7",
           "type_param": "int",
           "file": ".*gtest_list_output_unittest_.cc",
-          "line": 60
+          "line": 66
         },
         {
           "name": "Test8",
           "type_param": "int",
           "file": ".*gtest_list_output_unittest_.cc",
-          "line": 61
+          "line": 67
         }
       \]
     },
@@ -142,13 +142,13 @@ EXPECTED_JSON = """{
           "name": "Test7",
           "type_param": "bool",
           "file": ".*gtest_list_output_unittest_.cc",
-          "line": 60
+          "line": 66
         },
         {
           "name": "Test8",
           "type_param": "bool",
           "file": ".*gtest_list_output_unittest_.cc",
-          "line": 61
+          "line": 67
         }
       \]
     },
@@ -160,13 +160,13 @@ EXPECTED_JSON = """{
           "name": "Test9",
           "type_param": "int",
           "file": ".*gtest_list_output_unittest_.cc",
-          "line": 66
+          "line": 74
         },
         {
           "name": "Test10",
           "type_param": "int",
           "file": ".*gtest_list_output_unittest_.cc",
-          "line": 67
+          "line": 75
         }
       \]
     },
@@ -178,13 +178,13 @@ EXPECTED_JSON = """{
           "name": "Test9",
           "type_param": "bool",
           "file": ".*gtest_list_output_unittest_.cc",
-          "line": 66
+          "line": 74
         },
         {
           "name": "Test10",
           "type_param": "bool",
           "file": ".*gtest_list_output_unittest_.cc",
-          "line": 67
+          "line": 75
         }
       \]
     },
@@ -196,25 +196,25 @@ EXPECTED_JSON = """{
           "name": "Test5\\\\/0",
           "value_param": "33",
           "file": ".*gtest_list_output_unittest_.cc",
-          "line": 52
+          "line": 56
         },
         {
           "name": "Test5\\\\/1",
           "value_param": "42",
           "file": ".*gtest_list_output_unittest_.cc",
-          "line": 52
+          "line": 56
         },
         {
           "name": "Test6\\\\/0",
           "value_param": "33",
           "file": ".*gtest_list_output_unittest_.cc",
-          "line": 53
+          "line": 57
         },
         {
           "name": "Test6\\\\/1",
           "value_param": "42",
           "file": ".*gtest_list_output_unittest_.cc",
-          "line": 53
+          "line": 57
         }
       \]
     }

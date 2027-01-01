@@ -53,45 +53,45 @@
 //
 // where all clauses are optional and WillOnce() can be repeated.
 
-#include "gmock/gmock-actions.h"  // IWYU pragma: export
-#include "gmock/gmock-cardinalities.h"  // IWYU pragma: export
-#include "gmock/gmock-function-mocker.h"  // IWYU pragma: export
-#include "gmock/gmock-matchers.h"  // IWYU pragma: export
-#include "gmock/gmock-more-actions.h"  // IWYU pragma: export
-#include "gmock/gmock-more-matchers.h"  // IWYU pragma: export
-#include "gmock/gmock-nice-strict.h"  // IWYU pragma: export
-#include "gmock/gmock-spec-builders.h"  // IWYU pragma: export
+#include "gmock/gmock-actions.h"         // IWYU pragma: export
+#include "gmock/gmock-cardinalities.h"   // IWYU pragma: export
+#include "gmock/gmock-function-mocker.h" // IWYU pragma: export
+#include "gmock/gmock-matchers.h"        // IWYU pragma: export
+#include "gmock/gmock-more-actions.h"    // IWYU pragma: export
+#include "gmock/gmock-more-matchers.h"   // IWYU pragma: export
+#include "gmock/gmock-nice-strict.h"     // IWYU pragma: export
+#include "gmock/gmock-spec-builders.h"   // IWYU pragma: export
 #include "gmock/internal/gmock-internal-utils.h"
 #include "gmock/internal/gmock-port.h"
 
-// Declares Google Mock flags that we want a user to use programmatically.
 GMOCK_DECLARE_bool_(catch_leaked_mocks);
 GMOCK_DECLARE_string_(verbose);
 GMOCK_DECLARE_int32_(default_mock_behavior);
 
-namespace testing {
+namespace testing
+{
 
-// Initializes Google Mock.  This must be called before running the
-// tests.  In particular, it parses the command line for the flags
-// that Google Mock recognizes.  Whenever a Google Mock flag is seen,
-// it is removed from argv, and *argc is decremented.
-//
-// No value is returned.  Instead, the Google Mock flag variables are
-// updated.
-//
-// Since Google Test is needed for Google Mock to work, this function
-// also initializes Google Test and parses its flags, if that hasn't
-// been done.
-GTEST_API_ void InitGoogleMock(int* argc, char** argv);
+    // Initializes Google Mock.  This must be called before running the
+    // tests.  In particular, it parses the command line for the flags
+    // that Google Mock recognizes.  Whenever a Google Mock flag is seen,
+    // it is removed from argv, and *argc is decremented.
+    //
+    // No value is returned.  Instead, the Google Mock flag variables are
+    // updated.
+    //
+    // Since Google Test is needed for Google Mock to work, this function
+    // also initializes Google Test and parses its flags, if that hasn't
+    // been done.
+    GTEST_API_ void InitGoogleMock(int* argc, char** argv);
 
-// This overloaded version can be used in Windows programs compiled in
-// UNICODE mode.
-GTEST_API_ void InitGoogleMock(int* argc, wchar_t** argv);
+    // This overloaded version can be used in Windows programs compiled in
+    // UNICODE mode.
+    GTEST_API_ void InitGoogleMock(int* argc, wchar_t** argv);
 
-// This overloaded version can be used on Arduino/embedded platforms where
-// there is no argc/argv.
-GTEST_API_ void InitGoogleMock();
+    // This overloaded version can be used on Arduino/embedded platforms where
+    // there is no argc/argv.
+    GTEST_API_ void InitGoogleMock();
 
-}  // namespace testing
+} // namespace testing
 
-#endif  // GOOGLEMOCK_INCLUDE_GMOCK_GMOCK_H_
+#endif // GOOGLEMOCK_INCLUDE_GMOCK_GMOCK_H_

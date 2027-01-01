@@ -58,7 +58,7 @@ EXPECTED_1 = {
         'testsuite': [{
             'name': 'TestSomeProperties',
             'file': 'gtest_xml_outfile1_test_.cc',
-            'line': 41,
+            'line': 43,
             'status': 'RUN',
             'result': 'COMPLETED',
             'time': '*',
@@ -90,7 +90,7 @@ EXPECTED_2 = {
         'testsuite': [{
             'name': 'TestInt64ConvertibleProperties',
             'file': 'gtest_xml_outfile2_test_.cc',
-            'line': 43,
+            'line': 47,
             'status': 'RUN',
             'result': 'COMPLETED',
             'timestamp': '*',

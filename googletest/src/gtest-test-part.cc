@@ -32,77 +32,93 @@
 
 #include "gtest/gtest-test-part.h"
 
-#include <ostream>
-#include <string>
-#include <string_view>
-
 #include "gtest/internal/gtest-internal.h"
 #include "gtest/internal/gtest-port.h"
 #include "src/gtest-internal-inl.h"
 
-namespace testing {
+#include <cstdio>
+#include <ostream>
+#include <string>
+#include <string_view>
 
-// Gets the summary of the failure message by omitting the stack trace
-// in it.
-std::string TestPartResult::ExtractSummary(const std::string_view message) {
-  auto stack_trace = message.find(internal::kStackTraceMarker);
-  return std::string(message.substr(0, stack_trace));
-}
+namespace testing
+{
 
-// Prints a TestPartResult object.
-std::ostream& operator<<(std::ostream& os, const TestPartResult& result) {
-  return os << internal::FormatFileLocation(result.file_name(),
-                                            result.line_number())
-            << " "
-            << (result.type() == TestPartResult::kSuccess ? "Success"
-                : result.type() == TestPartResult::kSkip  ? "Skipped"
-                : result.type() == TestPartResult::kFatalFailure
-                    ? "Fatal failure"
-                    : "Non-fatal failure")
-            << ":\n"
-            << result.message() << std::endl;
-}
+    // Gets the summary of the failure message by omitting the stack trace
+    // in it.
+    std::string TestPartResult::ExtractSummary(const std::string_view message)
+    {
+        const auto stack_trace{ message.find(internal::kStackTraceMarker) };
+        return std::string(message.substr(0, stack_trace));
+    }
 
-// Appends a TestPartResult to the array.
-void TestPartResultArray::Append(const TestPartResult& result) {
-  array_.push_back(result);
-}
+    // Prints a TestPartResult object.
+    std::ostream& operator<<(std::ostream& os, const TestPartResult& result)
+    {
+        return os << internal::FormatFileLocation(result.file_name(),
+                                                  result.line_number())
+                  << " "
+                  << (result.type() == TestPartResult::kSuccess ? "Success"
+                      : result.type() == TestPartResult::kSkip  ? "Skipped"
+                      : result.type() == TestPartResult::kFatalFailure
+                          ? "Fatal failure"
+                          : "Non-fatal failure")
+                  << ":\n"
+                  << result.message() << std::endl;
+    }
 
-// Returns the TestPartResult at the given index (0-based).
-const TestPartResult& TestPartResultArray::GetTestPartResult(int index) const {
-  if (index < 0 || index >= size()) {
-    printf("\nInvalid index (%d) into TestPartResultArray.\n", index);
-    internal::posix::Abort();
-  }
+    // Appends a TestPartResult to the array.
+    void TestPartResultArray::Append(const TestPartResult& result)
+    {
+        array_.push_back(result);
+    }
 
-  return array_[static_cast<size_t>(index)];
-}
+    // Returns the TestPartResult at the given index (0-based).
+    const TestPartResult& TestPartResultArray::GetTestPartResult(int index) const
+    {
+        if ((index < 0) || (index >= size()))
+        {
+            std::printf("\nInvalid index (%d) into TestPartResultArray.\n", index);
+            internal::posix::Abort();
+        }
 
-// Returns the number of TestPartResult objects in the array.
-int TestPartResultArray::size() const {
-  return static_cast<int>(array_.size());
-}
+        return array_[static_cast<std::size_t>(index)];
+    }
 
-namespace internal {
+    // Returns the number of TestPartResult objects in the array.
+    int TestPartResultArray::size() const
+    {
+        return static_cast<int>(array_.size());
+    }
 
-HasNewFatalFailureHelper::HasNewFatalFailureHelper()
-    : has_new_fatal_failure_(false),
-      original_reporter_(
-          GetUnitTestImpl()->GetTestPartResultReporterForCurrentThread()) {
-  GetUnitTestImpl()->SetTestPartResultReporterForCurrentThread(this);
-}
+    namespace internal
+    {
 
-HasNewFatalFailureHelper::~HasNewFatalFailureHelper() {
-  GetUnitTestImpl()->SetTestPartResultReporterForCurrentThread(
-      original_reporter_);
-}
+        HasNewFatalFailureHelper::HasNewFatalFailureHelper()
+            : has_new_fatal_failure_(false),
+              original_reporter_(
+                  GetUnitTestImpl()->GetTestPartResultReporterForCurrentThread())
+        {
+            GetUnitTestImpl()->SetTestPartResultReporterForCurrentThread(this);
+        }
 
-void HasNewFatalFailureHelper::ReportTestPartResult(
-    const TestPartResult& result) {
-  if (result.fatally_failed()) has_new_fatal_failure_ = true;
-  original_reporter_->ReportTestPartResult(result);
-}
+        HasNewFatalFailureHelper::~HasNewFatalFailureHelper()
+        {
+            GetUnitTestImpl()->SetTestPartResultReporterForCurrentThread(
+                original_reporter_);
+        }
 
-}  // namespace internal
+        void HasNewFatalFailureHelper::ReportTestPartResult(
+            const TestPartResult& result)
+        {
+            if (result.fatally_failed())
 
-}  // namespace testing
+            {
+                has_new_fatal_failure_ = true;
+            }
+            original_reporter_->ReportTestPartResult(result);
+        }
+
+    } // namespace internal
+
+} // namespace testing

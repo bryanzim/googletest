@@ -31,10 +31,10 @@
 // colors in the output.  It prints "YES" and returns 1 if Google Test
 // decides to use colors, and prints "NO" and returns 0 otherwise.
 
-#include <stdio.h>
-
 #include "gtest/gtest.h"
 #include "src/gtest-internal-inl.h"
+
+#include <cstdio>
 
 using testing::internal::ShouldUseColor;
 
@@ -44,17 +44,21 @@ using testing::internal::ShouldUseColor;
 // run the TEST itself.
 TEST(GTestColorTest, Dummy) {}
 
-int main(int argc, char** argv) {
-  testing::InitGoogleTest(&argc, argv);
+int main(int argc, char** argv)
+{
+    testing::InitGoogleTest(&argc, argv);
 
-  if (ShouldUseColor(true)) {
-    // Google Test decides to use colors in the output (assuming it
-    // goes to a TTY).
-    printf("YES\n");
-    return 1;
-  } else {
-    // Google Test decides not to use colors in the output.
-    printf("NO\n");
-    return 0;
-  }
+    if (ShouldUseColor(true))
+    {
+        // Google Test decides to use colors in the output (assuming it
+        // goes to a TTY).
+        std::printf("YES\n");
+        return 1;
+    }
+    else
+    {
+        // Google Test decides not to use colors in the output.
+        std::printf("NO\n");
+        return 0;
+    }
 }

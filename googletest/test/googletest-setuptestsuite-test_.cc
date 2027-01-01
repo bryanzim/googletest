@@ -29,16 +29,18 @@
 
 #include "gtest/gtest.h"
 
-class SetupFailTest : public ::testing::Test {
- protected:
-  static void SetUpTestSuite() { ASSERT_STREQ("", "SET_UP_FAIL"); }
+class SetupFailTest : public ::testing::Test
+{
+protected:
+    static void SetUpTestSuite() { ASSERT_STREQ("", "SET_UP_FAIL"); }
 };
 
 TEST_F(SetupFailTest, NoopPassingTest) {}
 
-class TearDownFailTest : public ::testing::Test {
- protected:
-  static void TearDownTestSuite() { ASSERT_STREQ("", "TEAR_DOWN_FAIL"); }
+class TearDownFailTest : public ::testing::Test
+{
+protected:
+    static void TearDownTestSuite() { ASSERT_STREQ("", "TEAR_DOWN_FAIL"); }
 };
 
 TEST_F(TearDownFailTest, NoopPassingTest) {}

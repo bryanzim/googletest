@@ -40,7 +40,7 @@ using ::testing::internal::ParamGenerator;
 // Tests that generators defined in a different translation unit
 // are functional. The test using extern_gen is defined
 // in googletest-param-test-test.cc.
-ParamGenerator<int> extern_gen = Values(33);
+ParamGenerator<int> extern_gen{ Values(33) };
 
 // Tests that a parameterized test case can be defined in one translation unit
 // and instantiated in another. The test is defined in

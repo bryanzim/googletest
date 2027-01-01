@@ -30,200 +30,222 @@
 // Tests that Google Mock constructs can be used in a large number of
 // threads concurrently.
 
-#include <iterator>
-
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
-namespace testing {
-namespace {
+#include <cstdio>
+#include <iterator>
 
-// From gtest-port.h.
-using ::testing::internal::ThreadWithParam;
+namespace testing
+{
+    namespace
+    {
 
-// The maximum number of test threads (not including helper threads)
-// to create.
-const int kMaxTestThreads = 50;
+        // From gtest-port.h.
+        using ::testing::internal::ThreadWithParam;
 
-// How many times to repeat a task in a test thread.
-const int kRepeat = 50;
+        // The maximum number of test threads (not including helper threads)
+        // to create.
+        const int kMaxTestThreads{ 50 };
 
-class MockFoo {
- public:
-  MOCK_METHOD1(Bar, int(int n));                                   // NOLINT
-  MOCK_METHOD2(Baz, char(const char* s1, const std::string& s2));  // NOLINT
-};
+        // How many times to repeat a task in a test thread.
+        const int kRepeat{ 50 };
 
-// Helper for waiting for the given thread to finish and then deleting it.
-template <typename T>
-void JoinAndDelete(ThreadWithParam<T>* t) {
-  t->Join();
-  delete t;
-}
+        class MockFoo
+        {
+        public:
+            MOCK_METHOD1(Bar, int(int n));                                  // NOLINT
+            MOCK_METHOD2(Baz, char(const char* s1, const std::string& s2)); // NOLINT
+        };
 
-struct Dummy {};
+        // Helper for waiting for the given thread to finish and then deleting it.
+        template <typename T>
+        void JoinAndDelete(ThreadWithParam<T>* t)
+        {
+            t->Join();
+            delete t;
+        }
 
-// Tests that different mock objects can be used in their respective
-// threads.  This should generate no Google Test failure.
-void TestConcurrentMockObjects(Dummy /* dummy */) {
-  // Creates a mock and does some typical operations on it.
-  MockFoo foo;
-  ON_CALL(foo, Bar(_)).WillByDefault(Return(1));
-  ON_CALL(foo, Baz(_, _)).WillByDefault(Return('b'));
-  ON_CALL(foo, Baz(_, "you")).WillByDefault(Return('a'));
+        struct Dummy
+        {
+        };
 
-  EXPECT_CALL(foo, Bar(0)).Times(AtMost(3));
-  EXPECT_CALL(foo, Baz(_, _));
-  EXPECT_CALL(foo, Baz("hi", "you"))
-      .WillOnce(Return('z'))
-      .WillRepeatedly(DoDefault());
+        // Tests that different mock objects can be used in their respective
+        // threads.  This should generate no Google Test failure.
+        void TestConcurrentMockObjects([[maybe_unused]] Dummy dummy)
+        {
+            // Creates a mock and does some typical operations on it.
+            MockFoo foo;
+            ON_CALL(foo, Bar(_)).WillByDefault(Return(1));
+            ON_CALL(foo, Baz(_, _)).WillByDefault(Return('b'));
+            ON_CALL(foo, Baz(_, "you")).WillByDefault(Return('a'));
 
-  EXPECT_EQ(1, foo.Bar(0));
-  EXPECT_EQ(1, foo.Bar(0));
-  EXPECT_EQ('z', foo.Baz("hi", "you"));
-  EXPECT_EQ('a', foo.Baz("hi", "you"));
-  EXPECT_EQ('b', foo.Baz("hi", "me"));
-}
+            EXPECT_CALL(foo, Bar(0)).Times(AtMost(3));
+            EXPECT_CALL(foo, Baz(_, _));
+            EXPECT_CALL(foo, Baz("hi", "you"))
+                .WillOnce(Return('z'))
+                .WillRepeatedly(DoDefault());
 
-// Tests invoking methods of the same mock object in multiple threads.
+            EXPECT_EQ(1, foo.Bar(0));
+            EXPECT_EQ(1, foo.Bar(0));
+            EXPECT_EQ('z', foo.Baz("hi", "you"));
+            EXPECT_EQ('a', foo.Baz("hi", "you"));
+            EXPECT_EQ('b', foo.Baz("hi", "me"));
+        }
 
-struct Helper1Param {
-  MockFoo* mock_foo;
-  int* count;
-};
+        // Tests invoking methods of the same mock object in multiple threads.
 
-void Helper1(Helper1Param param) {
-  for (int i = 0; i < kRepeat; i++) {
-    const char ch = param.mock_foo->Baz("a", "b");
-    if (ch == 'a') {
-      // It was an expected call.
-      (*param.count)++;
-    } else {
-      // It was an excessive call.
-      EXPECT_EQ('\0', ch);
-    }
+        struct Helper1Param
+        {
+            MockFoo* mock_foo;
+            int* count;
+        };
 
-    // An unexpected call.
-    EXPECT_EQ('\0', param.mock_foo->Baz("x", "y")) << "Expected failure.";
+        void Helper1(Helper1Param param)
+        {
+            for (int i{ 0 }; i < kRepeat; ++i)
+            {
+                const char ch{ param.mock_foo->Baz("a", "b") };
+                if (ch == 'a')
+                {
+                    // It was an expected call.
+                    (*param.count)++;
+                }
+                else
+                {
+                    // It was an excessive call.
+                    EXPECT_EQ('\0', ch);
+                }
 
-    // An uninteresting call.
-    EXPECT_EQ(1, param.mock_foo->Bar(5));
-  }
-}
+                // An unexpected call.
+                EXPECT_EQ('\0', param.mock_foo->Baz("x", "y")) << "Expected failure.";
 
-// This should generate 3*kRepeat + 1 failures in total.
-void TestConcurrentCallsOnSameObject(Dummy /* dummy */) {
-  MockFoo foo;
+                // An uninteresting call.
+                EXPECT_EQ(1, param.mock_foo->Bar(5));
+            }
+        }
 
-  ON_CALL(foo, Bar(_)).WillByDefault(Return(1));
-  EXPECT_CALL(foo, Baz(_, "b")).Times(kRepeat).WillRepeatedly(Return('a'));
-  EXPECT_CALL(foo, Baz(_, "c"));  // Expected to be unsatisfied.
+        // This should generate 3*kRepeat + 1 failures in total.
+        void TestConcurrentCallsOnSameObject([[maybe_unused]] Dummy dummy)
+        {
+            MockFoo foo;
 
-  // This chunk of code should generate kRepeat failures about
-  // excessive calls, and 2*kRepeat failures about unexpected calls.
-  int count1 = 0;
-  const Helper1Param param = {&foo, &count1};
-  ThreadWithParam<Helper1Param>* const t =
-      new ThreadWithParam<Helper1Param>(Helper1, param, nullptr);
+            ON_CALL(foo, Bar(_)).WillByDefault(Return(1));
+            EXPECT_CALL(foo, Baz(_, "b")).Times(kRepeat).WillRepeatedly(Return('a'));
+            EXPECT_CALL(foo, Baz(_, "c")); // Expected to be unsatisfied.
 
-  int count2 = 0;
-  const Helper1Param param2 = {&foo, &count2};
-  Helper1(param2);
-  JoinAndDelete(t);
+            // This chunk of code should generate kRepeat failures about
+            // excessive calls, and 2*kRepeat failures about unexpected calls.
+            int count1{ 0 };
+            const Helper1Param param{ &foo, &count1 };
+            ThreadWithParam<Helper1Param>* const t =
+                new ThreadWithParam<Helper1Param>(Helper1, param, nullptr);
 
-  EXPECT_EQ(kRepeat, count1 + count2);
+            int count2{ 0 };
+            const Helper1Param param2{ &foo, &count2 };
+            Helper1(param2);
+            JoinAndDelete(t);
 
-  // foo's destructor should generate one failure about unsatisfied
-  // expectation.
-}
+            EXPECT_EQ(kRepeat, count1 + count2);
 
-// Tests using the same mock object in multiple threads when the
-// expectations are partially ordered.
+            // foo's destructor should generate one failure about unsatisfied
+            // expectation.
+        }
 
-void Helper2(MockFoo* foo) {
-  for (int i = 0; i < kRepeat; i++) {
-    foo->Bar(2);
-    foo->Bar(3);
-  }
-}
+        // Tests using the same mock object in multiple threads when the
+        // expectations are partially ordered.
 
-// This should generate no Google Test failures.
-void TestPartiallyOrderedExpectationsWithThreads(Dummy /* dummy */) {
-  MockFoo foo;
-  Sequence s1, s2;
+        void Helper2(MockFoo* foo)
+        {
+            for (int i{ 0 }; i < kRepeat; ++i)
+            {
+                foo->Bar(2);
+                foo->Bar(3);
+            }
+        }
 
-  {
-    InSequence dummy;
-    EXPECT_CALL(foo, Bar(0));
-    EXPECT_CALL(foo, Bar(1)).InSequence(s1, s2);
-  }
+        // This should generate no Google Test failures.
+        void TestPartiallyOrderedExpectationsWithThreads([[maybe_unused]] Dummy dummy)
+        {
+            MockFoo foo;
+            Sequence s1, s2;
 
-  EXPECT_CALL(foo, Bar(2))
-      .Times(2 * kRepeat)
-      .InSequence(s1)
-      .RetiresOnSaturation();
-  EXPECT_CALL(foo, Bar(3)).Times(2 * kRepeat).InSequence(s2);
+            {
+                InSequence dummy;
+                EXPECT_CALL(foo, Bar(0));
+                EXPECT_CALL(foo, Bar(1)).InSequence(s1, s2);
+            }
 
-  {
-    InSequence dummy;
-    EXPECT_CALL(foo, Bar(2)).InSequence(s1, s2);
-    EXPECT_CALL(foo, Bar(4));
-  }
+            EXPECT_CALL(foo, Bar(2))
+                .Times(2 * kRepeat)
+                .InSequence(s1)
+                .RetiresOnSaturation();
+            EXPECT_CALL(foo, Bar(3)).Times(2 * kRepeat).InSequence(s2);
 
-  foo.Bar(0);
-  foo.Bar(1);
+            {
+                InSequence dummy;
+                EXPECT_CALL(foo, Bar(2)).InSequence(s1, s2);
+                EXPECT_CALL(foo, Bar(4));
+            }
 
-  ThreadWithParam<MockFoo*>* const t =
-      new ThreadWithParam<MockFoo*>(Helper2, &foo, nullptr);
-  Helper2(&foo);
-  JoinAndDelete(t);
+            foo.Bar(0);
+            foo.Bar(1);
 
-  foo.Bar(2);
-  foo.Bar(4);
-}
+            ThreadWithParam<MockFoo*>* const t =
+                new ThreadWithParam<MockFoo*>(Helper2, &foo, nullptr);
+            Helper2(&foo);
+            JoinAndDelete(t);
 
-// Tests using Google Mock constructs in many threads concurrently.
-TEST(StressTest, CanUseGMockWithThreads) {
-  void (*test_routines[])(Dummy dummy) = {
-      &TestConcurrentMockObjects,
-      &TestConcurrentCallsOnSameObject,
-      &TestPartiallyOrderedExpectationsWithThreads,
-  };
+            foo.Bar(2);
+            foo.Bar(4);
+        }
 
-  const int kRoutines = std::size(test_routines);
-  const int kCopiesOfEachRoutine = kMaxTestThreads / kRoutines;
-  const int kTestThreads = kCopiesOfEachRoutine * kRoutines;
-  ThreadWithParam<Dummy>* threads[kTestThreads] = {};
-  for (int i = 0; i < kTestThreads; i++) {
-    // Creates a thread to run the test function.
-    threads[i] = new ThreadWithParam<Dummy>(test_routines[i % kRoutines],
-                                            Dummy(), nullptr);
-    GTEST_LOG_(INFO) << "Thread #" << i << " running . . .";
-  }
+        // Tests using Google Mock constructs in many threads concurrently.
+        TEST(StressTest, CanUseGMockWithThreads)
+        {
+            void (*test_routines[])(Dummy dummy){
+                &TestConcurrentMockObjects,
+                &TestConcurrentCallsOnSameObject,
+                &TestPartiallyOrderedExpectationsWithThreads,
+            };
 
-  // At this point, we have many threads running.
-  for (int i = 0; i < kTestThreads; i++) {
-    JoinAndDelete(threads[i]);
-  }
+            const int kRoutines{ std::size(test_routines) };
+            const int kCopiesOfEachRoutine{ kMaxTestThreads / kRoutines };
+            const int kTestThreads{ kCopiesOfEachRoutine * kRoutines };
+            ThreadWithParam<Dummy>* threads[kTestThreads]{};
+            for (int i{ 0 }; i < kTestThreads; ++i)
+            {
+                // Creates a thread to run the test function.
+                threads[i] = new ThreadWithParam<Dummy>(test_routines[i % kRoutines],
+                                                        Dummy(), nullptr);
+                GTEST_LOG_(INFO) << "Thread #" << i << " running . . .";
+            }
 
-  // Ensures that the correct number of failures have been reported.
-  const TestInfo* const info = UnitTest::GetInstance()->current_test_info();
-  const TestResult& result = *info->result();
-  const int kExpectedFailures = (3 * kRepeat + 1) * kCopiesOfEachRoutine;
-  GTEST_CHECK_(kExpectedFailures == result.total_part_count())
-      << "Expected " << kExpectedFailures << " failures, but got "
-      << result.total_part_count();
-}
+            // At this point, we have many threads running.
+            for (int i{ 0 }; i < kTestThreads; ++i)
+            {
+                JoinAndDelete(threads[i]);
+            }
 
-}  // namespace
-}  // namespace testing
+            // Ensures that the correct number of failures have been reported.
+            const TestInfo* const info = UnitTest::GetInstance()->current_test_info();
+            const TestResult& result{ *info->result() };
+            const int kExpectedFailures{ (3 * kRepeat + 1) * kCopiesOfEachRoutine };
+            GTEST_CHECK_(kExpectedFailures == result.total_part_count())
+                << "Expected " << kExpectedFailures << " failures, but got "
+                << result.total_part_count();
+        }
 
-int main(int argc, char** argv) {
-  testing::InitGoogleMock(&argc, argv);
+    } // namespace
+} // namespace testing
 
-  const int exit_code = RUN_ALL_TESTS();  // Expected to fail.
-  GTEST_CHECK_(exit_code != 0) << "RUN_ALL_TESTS() did not fail as expected";
+int main(int argc, char** argv)
+{
+    testing::InitGoogleMock(&argc, argv);
 
-  printf("\nPASS\n");
-  return 0;
+    const int exit_code{ RUN_ALL_TESTS() }; // Expected to fail.
+    GTEST_CHECK_(exit_code != 0) << "RUN_ALL_TESTS() did not fail as expected";
+
+    std::printf("\nPASS\n");
+    return 0;
 }

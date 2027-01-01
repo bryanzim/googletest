@@ -39,121 +39,132 @@
 #ifndef GOOGLEMOCK_INCLUDE_GMOCK_GMOCK_CARDINALITIES_H_
 #define GOOGLEMOCK_INCLUDE_GMOCK_GMOCK_CARDINALITIES_H_
 
-#include <limits.h>
-
-#include <memory>
-#include <ostream>  // NOLINT
-
 #include "gmock/internal/gmock-port.h"
 #include "gtest/gtest.h"
 
-GTEST_DISABLE_MSC_WARNINGS_PUSH_(4251 \
-/* class A needs to have dll-interface to be used by clients of class B */)
+#include <climits>
+#include <memory>
+#include <ostream> // NOLINT
 
-namespace testing {
+GTEST_DISABLE_MSC_WARNINGS_PUSH_(4251 /* class A needs to have dll-interface to be used by clients of class B */)
 
-// To implement a cardinality Foo, define:
-//   1. a class FooCardinality that implements the
-//      CardinalityInterface interface, and
-//   2. a factory function that creates a Cardinality object from a
-//      const FooCardinality*.
-//
-// The two-level delegation design follows that of Matcher, providing
-// consistency for extension developers.  It also eases ownership
-// management as Cardinality objects can now be copied like plain values.
+namespace testing
+{
 
-// The implementation of a cardinality.
-class [[nodiscard]] CardinalityInterface {
- public:
-  virtual ~CardinalityInterface() = default;
+    // To implement a cardinality Foo, define:
+    //   1. a class FooCardinality that implements the
+    //      CardinalityInterface interface, and
+    //   2. a factory function that creates a Cardinality object from a
+    //      const FooCardinality*.
+    //
+    // The two-level delegation design follows that of Matcher, providing
+    // consistency for extension developers.  It also eases ownership
+    // management as Cardinality objects can now be copied like plain values.
 
-  // Conservative estimate on the lower/upper bound of the number of
-  // calls allowed.
-  virtual int ConservativeLowerBound() const { return 0; }
-  virtual int ConservativeUpperBound() const { return INT_MAX; }
+    // The implementation of a cardinality.
+    class [[nodiscard]] CardinalityInterface
+    {
+    public:
+        virtual ~CardinalityInterface() = default;
 
-  // Returns true if and only if call_count calls will satisfy this
-  // cardinality.
-  virtual bool IsSatisfiedByCallCount(int call_count) const = 0;
+        // Conservative estimate on the lower/upper bound of the number of
+        // calls allowed.
+        [[nodiscard]] virtual int ConservativeLowerBound() const { return 0; }
+        [[nodiscard]] virtual int ConservativeUpperBound() const { return INT_MAX; }
 
-  // Returns true if and only if call_count calls will saturate this
-  // cardinality.
-  virtual bool IsSaturatedByCallCount(int call_count) const = 0;
+        // Returns true if and only if call_count calls will satisfy this
+        // cardinality.
+        [[nodiscard]] virtual bool IsSatisfiedByCallCount(const int call_count) const = 0;
 
-  // Describes self to an ostream.
-  virtual void DescribeTo(::std::ostream* os) const = 0;
-};
+        // Returns true if and only if call_count calls will saturate this
+        // cardinality.
+        [[nodiscard]] virtual bool IsSaturatedByCallCount(const int call_count) const = 0;
 
-// A Cardinality is a copyable and IMMUTABLE (except by assignment)
-// object that specifies how many times a mock function is expected to
-// be called.  The implementation of Cardinality is just a std::shared_ptr
-// to const CardinalityInterface. Don't inherit from Cardinality!
-class GTEST_API_ [[nodiscard]] Cardinality {
- public:
-  // Constructs a null cardinality.  Needed for storing Cardinality
-  // objects in STL containers.
-  Cardinality() = default;
+        // Describes self to an ostream.
+        virtual void DescribeTo(::std::ostream* os) const = 0;
+    };
 
-  // Constructs a Cardinality from its implementation.
-  explicit Cardinality(const CardinalityInterface* impl) : impl_(impl) {}
+    // A Cardinality is a copyable and IMMUTABLE (except by assignment)
+    // object that specifies how many times a mock function is expected to
+    // be called.  The implementation of Cardinality is just a std::shared_ptr
+    // to const CardinalityInterface. Don't inherit from Cardinality!
+    class GTEST_API_ [[nodiscard]] Cardinality
+    {
+    public:
+        // Constructs a null cardinality.  Needed for storing Cardinality
+        // objects in STL containers.
+        explicit Cardinality() = default;
 
-  // Conservative estimate on the lower/upper bound of the number of
-  // calls allowed.
-  int ConservativeLowerBound() const { return impl_->ConservativeLowerBound(); }
-  int ConservativeUpperBound() const { return impl_->ConservativeUpperBound(); }
+        // Constructs a Cardinality from its implementation.
+        explicit Cardinality(const CardinalityInterface* impl) : impl_(impl) {}
 
-  // Returns true if and only if call_count calls will satisfy this
-  // cardinality.
-  bool IsSatisfiedByCallCount(int call_count) const {
-    return impl_->IsSatisfiedByCallCount(call_count);
-  }
+        // Conservative estimate on the lower/upper bound of the number of
+        // calls allowed.
+        [[nodiscard]] int ConservativeLowerBound() const
+        {
+            return impl_->ConservativeLowerBound();
+        }
+        [[nodiscard]] int ConservativeUpperBound() const
+        {
+            return impl_->ConservativeUpperBound();
+        }
 
-  // Returns true if and only if call_count calls will saturate this
-  // cardinality.
-  bool IsSaturatedByCallCount(int call_count) const {
-    return impl_->IsSaturatedByCallCount(call_count);
-  }
+        // Returns true if and only if call_count calls will satisfy this
+        // cardinality.
+        [[nodiscard]] bool IsSatisfiedByCallCount(const int call_count) const
+        {
+            return impl_->IsSatisfiedByCallCount(call_count);
+        }
 
-  // Returns true if and only if call_count calls will over-saturate this
-  // cardinality, i.e. exceed the maximum number of allowed calls.
-  bool IsOverSaturatedByCallCount(int call_count) const {
-    return impl_->IsSaturatedByCallCount(call_count) &&
-           !impl_->IsSatisfiedByCallCount(call_count);
-  }
+        // Returns true if and only if call_count calls will saturate this
+        // cardinality.
+        [[nodiscard]] bool IsSaturatedByCallCount(const int call_count) const
+        {
+            return impl_->IsSaturatedByCallCount(call_count);
+        }
 
-  // Describes self to an ostream
-  void DescribeTo(::std::ostream* os) const { impl_->DescribeTo(os); }
+        // Returns true if and only if call_count calls will over-saturate this
+        // cardinality, i.e. exceed the maximum number of allowed calls.
+        [[nodiscard]] bool IsOverSaturatedByCallCount(const int call_count) const
+        {
+            return (impl_->IsSaturatedByCallCount(call_count)) &&
+                   (!impl_->IsSatisfiedByCallCount(call_count));
+        }
 
-  // Describes the given actual call count to an ostream.
-  static void DescribeActualCallCountTo(int actual_call_count,
-                                        ::std::ostream* os);
+        // Describes self to an ostream
+        void DescribeTo(::std::ostream* os) const { impl_->DescribeTo(os); }
 
- private:
-  std::shared_ptr<const CardinalityInterface> impl_;
-};
+        // Describes the given actual call count to an ostream.
+        static void DescribeActualCallCountTo(const int actual_call_count,
+                                              ::std::ostream* os);
 
-// Creates a cardinality that allows at least n calls.
-GTEST_API_ Cardinality AtLeast(int n);
+    private:
+        std::shared_ptr<const CardinalityInterface> impl_;
+    };
 
-// Creates a cardinality that allows at most n calls.
-GTEST_API_ Cardinality AtMost(int n);
+    // Creates a cardinality that allows at least n calls.
+    [[nodiscard]] GTEST_API_ Cardinality AtLeast(const int n);
 
-// Creates a cardinality that allows any number of calls.
-GTEST_API_ Cardinality AnyNumber();
+    // Creates a cardinality that allows at most n calls.
+    [[nodiscard]] GTEST_API_ Cardinality AtMost(const int n);
 
-// Creates a cardinality that allows between min and max calls.
-GTEST_API_ Cardinality Between(int min, int max);
+    // Creates a cardinality that allows any number of calls.
+    [[nodiscard]] GTEST_API_ Cardinality AnyNumber();
 
-// Creates a cardinality that allows exactly n calls.
-GTEST_API_ Cardinality Exactly(int n);
+    // Creates a cardinality that allows between min and max calls.
+    [[nodiscard]] GTEST_API_ Cardinality Between(const int min, const int max);
 
-// Creates a cardinality from its implementation.
-inline Cardinality MakeCardinality(const CardinalityInterface* c) {
-  return Cardinality(c);
-}
+    // Creates a cardinality that allows exactly n calls.
+    [[nodiscard]] GTEST_API_ Cardinality Exactly(const int n);
 
-}  // namespace testing
+    // Creates a cardinality from its implementation.
+    [[nodiscard]] inline Cardinality MakeCardinality(const CardinalityInterface* c)
+    {
+        return Cardinality(c);
+    }
 
-GTEST_DISABLE_MSC_WARNINGS_POP_()  //  4251
+} // namespace testing
 
-#endif  // GOOGLEMOCK_INCLUDE_GMOCK_GMOCK_CARDINALITIES_H_
+GTEST_DISABLE_MSC_WARNINGS_POP_() //  4251
+
+#endif // GOOGLEMOCK_INCLUDE_GMOCK_GMOCK_CARDINALITIES_H_

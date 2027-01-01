@@ -39,59 +39,64 @@
 #ifndef GOOGLEMOCK_INCLUDE_GMOCK_INTERNAL_GMOCK_INTERNAL_UTILS_H_
 #define GOOGLEMOCK_INCLUDE_GMOCK_INTERNAL_GMOCK_INTERNAL_UTILS_H_
 
-#include <stdio.h>
+#include "gmock/internal/gmock-port.h"
+#include "gtest/gtest.h"
 
+#include <cstddef>
+#include <cstdio>
 #include <iterator>
-#include <ostream>  // NOLINT
+#include <ostream> // NOLINT
 #include <string>
 #include <type_traits>
 #include <utility>
 #include <vector>
 
-#include "gmock/internal/gmock-port.h"
-#include "gtest/gtest.h"
+namespace testing
+{
 
-namespace testing {
+    template <typename>
+    class Matcher;
 
-template <typename>
-class Matcher;
+    namespace internal
+    {
 
-namespace internal {
+        // Silence MSVC C4100 (unreferenced formal parameter) and
+        // C4805('==': unsafe mix of type 'const int' and type 'const bool')
+        GTEST_DISABLE_MSC_WARNINGS_PUSH_(4100 4805)
 
-// Silence MSVC C4100 (unreferenced formal parameter) and
-// C4805('==': unsafe mix of type 'const int' and type 'const bool')
-GTEST_DISABLE_MSC_WARNINGS_PUSH_(4100 4805)
+        // Joins a vector of strings as if they are fields of a tuple; returns
+        // the joined string.
+        GTEST_API_ std::string JoinAsKeyValueTuple(
+            const std::vector<const char*>& names, const Strings& values);
 
-// Joins a vector of strings as if they are fields of a tuple; returns
-// the joined string.
-GTEST_API_ std::string JoinAsKeyValueTuple(
-    const std::vector<const char*>& names, const Strings& values);
+        // Converts an identifier name to a space-separated list of lower-case
+        // words.  Each maximum substring of the form [A-Za-z][a-z]*|\d+ is
+        // treated as one word.  For example, both "FooBar123" and
+        // "foo_bar_123" are converted to "foo bar 123".
+        GTEST_API_ std::string ConvertIdentifierNameToWords(const char* id_name);
 
-// Converts an identifier name to a space-separated list of lower-case
-// words.  Each maximum substring of the form [A-Za-z][a-z]*|\d+ is
-// treated as one word.  For example, both "FooBar123" and
-// "foo_bar_123" are converted to "foo bar 123".
-GTEST_API_ std::string ConvertIdentifierNameToWords(const char* id_name);
+        // GetRawPointer(p) returns the raw pointer underlying p when p is a
+        // smart pointer, or returns p itself when p is already a raw pointer.
+        // The following default implementation is for the smart pointer case.
+        template <typename Pointer>
+        inline const typename Pointer::element_type* GetRawPointer(const Pointer& p)
+        {
+            return p.get();
+        }
+        // This overload version is for std::reference_wrapper, which does not work with
+        // the overload above, as it does not have an `element_type`.
+        template <typename Element>
+        inline const Element* GetRawPointer(const std::reference_wrapper<Element>& r)
+        {
+            return &r.get();
+        }
 
-// GetRawPointer(p) returns the raw pointer underlying p when p is a
-// smart pointer, or returns p itself when p is already a raw pointer.
-// The following default implementation is for the smart pointer case.
-template <typename Pointer>
-inline const typename Pointer::element_type* GetRawPointer(const Pointer& p) {
-  return p.get();
-}
-// This overload version is for std::reference_wrapper, which does not work with
-// the overload above, as it does not have an `element_type`.
-template <typename Element>
-inline const Element* GetRawPointer(const std::reference_wrapper<Element>& r) {
-  return &r.get();
-}
-
-// This overloaded version is for the raw pointer case.
-template <typename Element>
-inline Element* GetRawPointer(Element* p) {
-  return p;
-}
+        // This overloaded version is for the raw pointer case.
+        template <typename Element>
+        inline Element* GetRawPointer(Element* p)
+        {
+            return p;
+        }
 
 // Default definitions for all compilers.
 // NOTE: If you implement support for other compilers, make sure to avoid
@@ -106,75 +111,89 @@ inline Element* GetRawPointer(Element* p) {
 #define GMOCK_INTERNAL_WARNING_PUSH() _Pragma("clang diagnostic push")
 #undef GMOCK_INTERNAL_WARNING_CLANG
 #define GMOCK_INTERNAL_WARNING_CLANG(Level, Warning) \
-  _Pragma(GMOCK_PP_INTERNAL_STRINGIZE(clang diagnostic Level Warning))
+    _Pragma(GMOCK_PP_INTERNAL_STRINGIZE(clang diagnostic Level Warning))
 #undef GMOCK_INTERNAL_WARNING_POP
 #define GMOCK_INTERNAL_WARNING_POP() _Pragma("clang diagnostic pop")
 #endif
 
-// In what follows, we use the term "kind" to indicate whether a type
-// is bool, an integer type (excluding bool), a floating-point type,
-// or none of them.  This categorization is useful for determining
-// when a matcher argument type can be safely converted to another
-// type in the implementation of SafeMatcherCast.
-enum TypeKind { kBool, kInteger, kFloatingPoint, kOther };
+        // In what follows, we use the term "kind" to indicate whether a type
+        // is bool, an integer type (excluding bool), a floating-point type,
+        // or none of them.  This categorization is useful for determining
+        // when a matcher argument type can be safely converted to another
+        // type in the implementation of SafeMatcherCast.
+        enum TypeKind
+        {
+            kBool,
+            kInteger,
+            kFloatingPoint,
+            kOther
+        };
 
-// KindOf<T>::value is the kind of type T.
-template <typename T>
-struct KindOf {
-  enum { value = kOther };  // The default kind.
-};
+        // KindOf<T>::value is the kind of type T.
+        template <typename T>
+        struct KindOf
+        {
+            enum
+            {
+                value = kOther
+            }; // The default kind.
+        };
 
 // This macro declares that the kind of 'type' is 'kind'.
 #define GMOCK_DECLARE_KIND_(type, kind) \
-  template <>                           \
-  struct KindOf<type> {                 \
-    enum { value = kind };              \
-  }
+    template <>                         \
+    struct KindOf<type>                 \
+    {                                   \
+        enum                            \
+        {                               \
+            value = kind                \
+        };                              \
+    }
 
-GMOCK_DECLARE_KIND_(bool, kBool);
+        GMOCK_DECLARE_KIND_(bool, kBool);
 
-// All standard integer types.
-GMOCK_DECLARE_KIND_(char, kInteger);
-GMOCK_DECLARE_KIND_(signed char, kInteger);
-GMOCK_DECLARE_KIND_(unsigned char, kInteger);
-GMOCK_DECLARE_KIND_(short, kInteger);           // NOLINT
-GMOCK_DECLARE_KIND_(unsigned short, kInteger);  // NOLINT
-GMOCK_DECLARE_KIND_(int, kInteger);
-GMOCK_DECLARE_KIND_(unsigned int, kInteger);
-GMOCK_DECLARE_KIND_(long, kInteger);                // NOLINT
-GMOCK_DECLARE_KIND_(unsigned long, kInteger);       // NOLINT
-GMOCK_DECLARE_KIND_(long long, kInteger);           // NOLINT
-GMOCK_DECLARE_KIND_(unsigned long long, kInteger);  // NOLINT
+        // All standard integer types.
+        GMOCK_DECLARE_KIND_(char, kInteger);
+        GMOCK_DECLARE_KIND_(signed char, kInteger);
+        GMOCK_DECLARE_KIND_(unsigned char, kInteger);
+        GMOCK_DECLARE_KIND_(short, kInteger);          // NOLINT
+        GMOCK_DECLARE_KIND_(unsigned short, kInteger); // NOLINT
+        GMOCK_DECLARE_KIND_(int, kInteger);
+        GMOCK_DECLARE_KIND_(unsigned int, kInteger);
+        GMOCK_DECLARE_KIND_(long, kInteger);               // NOLINT
+        GMOCK_DECLARE_KIND_(unsigned long, kInteger);      // NOLINT
+        GMOCK_DECLARE_KIND_(long long, kInteger);          // NOLINT
+        GMOCK_DECLARE_KIND_(unsigned long long, kInteger); // NOLINT
 
 #if GTEST_HAS_NATIVE_WCHAR
-GMOCK_DECLARE_KIND_(wchar_t, kInteger);
+        GMOCK_DECLARE_KIND_(wchar_t, kInteger);
 #endif
 
-// All standard floating-point types.
-GMOCK_DECLARE_KIND_(float, kFloatingPoint);
-GMOCK_DECLARE_KIND_(double, kFloatingPoint);
-GMOCK_DECLARE_KIND_(long double, kFloatingPoint);
+        // All standard floating-point types.
+        GMOCK_DECLARE_KIND_(float, kFloatingPoint);
+        GMOCK_DECLARE_KIND_(double, kFloatingPoint);
+        GMOCK_DECLARE_KIND_(long double, kFloatingPoint);
 
 #undef GMOCK_DECLARE_KIND_
 
 // Evaluates to the kind of 'type'.
-#define GMOCK_KIND_OF_(type)                   \
-  static_cast< ::testing::internal::TypeKind>( \
-      ::testing::internal::KindOf<type>::value)
+#define GMOCK_KIND_OF_(type)                    \
+    static_cast<::testing::internal::TypeKind>( \
+        ::testing::internal::KindOf<type>::value)
 
-// LosslessArithmeticConvertibleImpl<kFromKind, From, kToKind, To>::value
-// is true if and only if arithmetic type From can be losslessly converted to
-// arithmetic type To.
-//
-// It's the user's responsibility to ensure that both From and To are
-// raw (i.e. has no CV modifier, is not a pointer, and is not a
-// reference) built-in arithmetic types, kFromKind is the kind of
-// From, and kToKind is the kind of To; the value is
-// implementation-defined when the above pre-condition is violated.
-template <TypeKind kFromKind, typename From, TypeKind kToKind, typename To>
-using LosslessArithmeticConvertibleImpl = std::integral_constant<
-    bool,
-    // clang-format off
+        // LosslessArithmeticConvertibleImpl<kFromKind, From, kToKind, To>::value
+        // is true if and only if arithmetic type From can be losslessly converted to
+        // arithmetic type To.
+        //
+        // It's the user's responsibility to ensure that both From and To are
+        // raw (i.e. has no CV modifier, is not a pointer, and is not a
+        // reference) built-in arithmetic types, kFromKind is the kind of
+        // From, and kToKind is the kind of To; the value is
+        // implementation-defined when the above pre-condition is violated.
+        template <TypeKind kFromKind, typename From, TypeKind kToKind, typename To>
+        using LosslessArithmeticConvertibleImpl = std::integral_constant<
+            bool,
+            // clang-format off
       // Converting from bool is always lossless
       (kFromKind == kBool) ? true
       // Converting between any other type kinds will be lossy if the type
@@ -194,298 +213,327 @@ using LosslessArithmeticConvertibleImpl = std::integral_constant<
       // as wide as `From`.
     : (kFromKind == kFloatingPoint && (sizeof(From) <= sizeof(To))) ? true
     : false
-    // clang-format on
-    >;
+            // clang-format on
+            >;
 
-// LosslessArithmeticConvertible<From, To>::value is true if and only if
-// arithmetic type From can be losslessly converted to arithmetic type To.
-//
-// It's the user's responsibility to ensure that both From and To are
-// raw (i.e. has no CV modifier, is not a pointer, and is not a
-// reference) built-in arithmetic types; the value is
-// implementation-defined when the above pre-condition is violated.
-template <typename From, typename To>
-using LosslessArithmeticConvertible =
-    LosslessArithmeticConvertibleImpl<GMOCK_KIND_OF_(From), From,
-                                      GMOCK_KIND_OF_(To), To>;
+        // LosslessArithmeticConvertible<From, To>::value is true if and only if
+        // arithmetic type From can be losslessly converted to arithmetic type To.
+        //
+        // It's the user's responsibility to ensure that both From and To are
+        // raw (i.e. has no CV modifier, is not a pointer, and is not a
+        // reference) built-in arithmetic types; the value is
+        // implementation-defined when the above pre-condition is violated.
+        template <typename From, typename To>
+        using LosslessArithmeticConvertible =
+            LosslessArithmeticConvertibleImpl<GMOCK_KIND_OF_(From), From,
+                                              GMOCK_KIND_OF_(To), To>;
 
-// This interface knows how to report a Google Mock failure (either
-// non-fatal or fatal).
-class [[nodiscard]] FailureReporterInterface {
- public:
-  // The type of a failure (either non-fatal or fatal).
-  enum FailureType { kNonfatal, kFatal };
+        // This interface knows how to report a Google Mock failure (either
+        // non-fatal or fatal).
+        class [[nodiscard]] FailureReporterInterface
+        {
+        public:
+            // The type of a failure (either non-fatal or fatal).
+            enum FailureType
+            {
+                kNonfatal,
+                kFatal
+            };
 
-  virtual ~FailureReporterInterface() = default;
+            virtual ~FailureReporterInterface() = default;
 
-  // Reports a failure that occurred at the given source file location.
-  virtual void ReportFailure(FailureType type, const char* file, int line,
-                             const std::string& message) = 0;
-};
+            // Reports a failure that occurred at the given source file location.
+            virtual void ReportFailure(FailureType type, const char* file, int line,
+                                       const std::string& message) = 0;
+        };
 
-// Returns the failure reporter used by Google Mock.
-GTEST_API_ FailureReporterInterface* GetFailureReporter();
+        // Returns the failure reporter used by Google Mock.
+        GTEST_API_ FailureReporterInterface* GetFailureReporter();
 
-// Asserts that condition is true; aborts the process with the given
-// message if condition is false.  We cannot use LOG(FATAL) or CHECK()
-// as Google Mock might be used to mock the log sink itself.  We
-// inline this function to prevent it from showing up in the stack
-// trace.
-inline void Assert(bool condition, const char* file, int line,
-                   const std::string& msg) {
-  if (!condition) {
-    GetFailureReporter()->ReportFailure(FailureReporterInterface::kFatal, file,
-                                        line, msg);
-  }
-}
-inline void Assert(bool condition, const char* file, int line) {
-  Assert(condition, file, line, "Assertion failed.");
-}
+        // Asserts that condition is true; aborts the process with the given
+        // message if condition is false.  We cannot use LOG(FATAL) or CHECK()
+        // as Google Mock might be used to mock the log sink itself.  We
+        // inline this function to prevent it from showing up in the stack
+        // trace.
+        inline void Assert(bool condition, const char* file, int line,
+                           const std::string& msg)
+        {
+            if (!condition)
+            {
+                GetFailureReporter()->ReportFailure(FailureReporterInterface::kFatal, file,
+                                                    line, msg);
+            }
+        }
+        inline void Assert(bool condition, const char* file, int line)
+        {
+            Assert(condition, file, line, "Assertion failed.");
+        }
 
-// Verifies that condition is true; generates a non-fatal failure if
-// condition is false.
-inline void Expect(bool condition, const char* file, int line,
-                   const std::string& msg) {
-  if (!condition) {
-    GetFailureReporter()->ReportFailure(FailureReporterInterface::kNonfatal,
-                                        file, line, msg);
-  }
-}
-inline void Expect(bool condition, const char* file, int line) {
-  Expect(condition, file, line, "Expectation failed.");
-}
+        // Verifies that condition is true; generates a non-fatal failure if
+        // condition is false.
+        inline void Expect(bool condition, const char* file, int line,
+                           const std::string& msg)
+        {
+            if (!condition)
+            {
+                GetFailureReporter()->ReportFailure(FailureReporterInterface::kNonfatal,
+                                                    file, line, msg);
+            }
+        }
+        inline void Expect(bool condition, const char* file, int line)
+        {
+            Expect(condition, file, line, "Expectation failed.");
+        }
 
-// Severity level of a log.
-enum LogSeverity { kInfo = 0, kWarning = 1 };
+        // Severity level of a log.
+        enum LogSeverity
+        {
+            kInfo = 0,
+            kWarning = 1
+        };
 
-// Valid values for the --gmock_verbose flag.
+        // Valid values for the --gmock_verbose flag.
 
-// All logs (informational and warnings) are printed.
-const char kInfoVerbosity[] = "info";
-// Only warnings are printed.
-const char kWarningVerbosity[] = "warning";
-// No logs are printed.
-const char kErrorVerbosity[] = "error";
+        // All logs (informational and warnings) are printed.
+        const char kInfoVerbosity[] = "info";
+        // Only warnings are printed.
+        const char kWarningVerbosity[] = "warning";
+        // No logs are printed.
+        const char kErrorVerbosity[] = "error";
 
-// Returns true if and only if a log with the given severity is visible
-// according to the --gmock_verbose flag.
-GTEST_API_ bool LogIsVisible(LogSeverity severity);
+        // Returns true if and only if a log with the given severity is visible
+        // according to the --gmock_verbose flag.
+        GTEST_API_ bool LogIsVisible(LogSeverity severity);
 
-// Prints the given message to stdout if and only if 'severity' >= the level
-// specified by the --gmock_verbose flag.  If stack_frames_to_skip >=
-// 0, also prints the stack trace excluding the top
-// stack_frames_to_skip frames.  In opt mode, any positive
-// stack_frames_to_skip is treated as 0, since we don't know which
-// function calls will be inlined by the compiler and need to be
-// conservative.
-GTEST_API_ void Log(LogSeverity severity, const std::string& message,
-                    int stack_frames_to_skip);
+        // Prints the given message to stdout if and only if 'severity' >= the level
+        // specified by the --gmock_verbose flag.  If stack_frames_to_skip >=
+        // 0, also prints the stack trace excluding the top
+        // stack_frames_to_skip frames.  In opt mode, any positive
+        // stack_frames_to_skip is treated as 0, since we don't know which
+        // function calls will be inlined by the compiler and need to be
+        // conservative.
+        GTEST_API_ void Log(LogSeverity severity, const std::string& message,
+                            int stack_frames_to_skip);
 
-// A marker class that is used to resolve parameterless expectations to the
-// correct overload. This must not be instantiable, to prevent client code from
-// accidentally resolving to the overload; for example:
-//
-//    ON_CALL(mock, Method({}, nullptr))...
-//
-class [[nodiscard]] WithoutMatchers {
- private:
-  WithoutMatchers() = default;
+        // A marker class that is used to resolve parameterless expectations to the
+        // correct overload. This must not be instantiable, to prevent client code from
+        // accidentally resolving to the overload; for example:
+        //
+        //    ON_CALL(mock, Method({}, nullptr))...
+        //
+        class [[nodiscard]] WithoutMatchers
+        {
+        private:
+            explicit WithoutMatchers() = default;
 
- public:
-  GTEST_API_ static WithoutMatchers Get();
-};
+        public:
+            GTEST_API_ static WithoutMatchers Get();
+        };
 
-// Invalid<T>() is usable as an expression of type T, but will terminate
-// the program with an assertion failure if actually run.  This is useful
-// when a value of type T is needed for compilation, but the statement
-// will not really be executed (or we don't care if the statement
-// crashes).
-template <typename T>
-inline T Invalid() {
-  Assert(/*condition=*/false, /*file=*/"", /*line=*/-1,
-         "Internal error: attempt to return invalid value");
+        // Invalid<T>() is usable as an expression of type T, but will terminate
+        // the program with an assertion failure if actually run.  This is useful
+        // when a value of type T is needed for compilation, but the statement
+        // will not really be executed (or we don't care if the statement
+        // crashes).
+        template <typename T>
+        inline T Invalid()
+        {
+            Assert(/*condition=*/false, /*file=*/"", /*line=*/-1,
+                   "Internal error: attempt to return invalid value");
 #if defined(__GNUC__) || defined(__clang__)
-  __builtin_unreachable();
+            __builtin_unreachable();
 #elif defined(_MSC_VER)
-  __assume(0);
+            __assume(0);
 #else
-  return Invalid<T>();
+            return Invalid<T>();
 #endif
-}
+        }
 
-void GetValueType(const void*);
+        void GetValueType(const void*);
 
-template <class T>
-typename std::iterator_traits<
-    decltype(std::begin(std::declval<T&>()))>::value_type
-GetValueType(T*);
+        template <class T>
+        typename std::iterator_traits<
+            decltype(std::begin(std::declval<T&>()))>::value_type
+        GetValueType(T*);
 
-template <class T, class = void>
-struct RangeTraits {
-  typedef decltype(internal::GetValueType(
-      static_cast<std::remove_reference_t<T>*>(nullptr))) value_type;
-};
+        template <class T, class = void>
+        struct RangeTraits
+        {
+            using value_type = decltype(internal::GetValueType(static_cast<std::remove_reference_t<T>*>(nullptr)));
+        };
 
-template <class T>
-struct RangeTraits<T, std::conditional_t<true, void, typename T::value_type>> {
-  typedef typename T::value_type value_type;
-};
+        template <class T>
+        struct RangeTraits<T, std::conditional_t<true, void, typename T::value_type>>
+        {
+            using value_type = typename T::value_type;
+        };
 
-// Given a raw type (i.e. having no top-level reference or const
-// modifier) RawContainer that's either an STL-style container or a
-// native array, class StlContainerView<RawContainer> has the
-// following members:
-//
-//   - type is a type that provides an STL-style container view to
-//     (i.e. implements the STL container concept for) RawContainer;
-//   - const_reference is a type that provides a reference to a const
-//     RawContainer;
-//   - ConstReference(raw_container) returns a const reference to an STL-style
-//     container view to raw_container, which is a RawContainer.
-//   - Copy(raw_container) returns an STL-style container view of a
-//     copy of raw_container, which is a RawContainer.
-//
-// This generic version is used when RawContainer itself is already an
-// STL-style container.
-template <class RawContainer>
-class [[nodiscard]] StlContainerView {
- public:
-  typedef RawContainer type;
-  typedef const type& const_reference;
+        // Given a raw type (i.e. having no top-level reference or const
+        // modifier) RawContainer that's either an STL-style container or a
+        // native array, class StlContainerView<RawContainer> has the
+        // following members:
+        //
+        //   - type is a type that provides an STL-style container view to
+        //     (i.e. implements the STL container concept for) RawContainer;
+        //   - const_reference is a type that provides a reference to a const
+        //     RawContainer;
+        //   - ConstReference(raw_container) returns a const reference to an STL-style
+        //     container view to raw_container, which is a RawContainer.
+        //   - Copy(raw_container) returns an STL-style container view of a
+        //     copy of raw_container, which is a RawContainer.
+        //
+        // This generic version is used when RawContainer itself is already an
+        // STL-style container.
+        template <class RawContainer>
+        class [[nodiscard]] StlContainerView
+        {
+        public:
+            using type = RawContainer;
+            using const_reference = const type&;
 
-  static const_reference ConstReference(const RawContainer& container) {
-    static_assert(!std::is_const_v<RawContainer>,
-                  "RawContainer type must not be const");
-    return container;
-  }
-  static type Copy(const RawContainer& container) { return container; }
-};
+            static const_reference ConstReference(const RawContainer& container)
+            {
+                static_assert(!std::is_const_v<RawContainer>,
+                              "RawContainer type must not be const");
+                return container;
+            }
+            static type Copy(const RawContainer& container) { return container; }
+        };
 
-// This specialization is used when RawContainer is a native array type.
-template <typename Element, size_t N>
-class [[nodiscard]] StlContainerView<Element[N]> {
- public:
-  typedef typename std::remove_const<Element>::type RawElement;
-  typedef internal::NativeArray<RawElement> type;
-  // NativeArray<T> can represent a native array either by value or by
-  // reference (selected by a constructor argument), so 'const type'
-  // can be used to reference a const native array.  We cannot
-  // 'typedef const type& const_reference' here, as that would mean
-  // ConstReference() has to return a reference to a local variable.
-  typedef const type const_reference;
+        // This specialization is used when RawContainer is a native array type.
+        template <typename Element, std::size_t N>
+        class [[nodiscard]] StlContainerView<Element[N]>
+        {
+        public:
+            using RawElement = typename std::remove_const<Element>::type;
+            using type = internal::NativeArray<RawElement>;
+            // NativeArray<T> can represent a native array either by value or by
+            // reference (selected by a constructor argument), so 'const type'
+            // can be used to reference a const native array.  We cannot
+            // 'typedef const type& const_reference' here, as that would mean
+            // ConstReference() has to return a reference to a local variable.
+            using const_reference = const type;
 
-  static const_reference ConstReference(const Element (&array)[N]) {
-    static_assert(std::is_same_v<Element, RawElement>,
-                  "Element type must not be const");
-    return type(array, N, RelationToSourceReference());
-  }
-  static type Copy(const Element (&array)[N]) {
-    return type(array, N, RelationToSourceCopy());
-  }
-};
+            static const_reference ConstReference(const Element (&array)[N])
+            {
+                static_assert(std::is_same_v<Element, RawElement>,
+                              "Element type must not be const");
+                return type(array, N, RelationToSourceReference());
+            }
+            static type Copy(const Element (&array)[N])
+            {
+                return type(array, N, RelationToSourceCopy());
+            }
+        };
 
-// This specialization is used when RawContainer is a native array
-// represented as a (pointer, size) tuple.
-template <typename ElementPointer, typename Size>
-class [[nodiscard]] StlContainerView< ::std::tuple<ElementPointer, Size> > {
- public:
-  typedef typename std::remove_const<
-      typename std::pointer_traits<ElementPointer>::element_type>::type
-      RawElement;
-  typedef internal::NativeArray<RawElement> type;
-  typedef const type const_reference;
+        // This specialization is used when RawContainer is a native array
+        // represented as a (pointer, size) tuple.
+        template <typename ElementPointer, typename Size>
+        class [[nodiscard]] StlContainerView<::std::tuple<ElementPointer, Size>>
+        {
+        public:
+            using RawElement = typename std::remove_const<typename std::pointer_traits<ElementPointer>::element_type>::type;
+            using type = internal::NativeArray<RawElement>;
+            using const_reference = const type;
 
-  static const_reference ConstReference(
-      const ::std::tuple<ElementPointer, Size>& array) {
-    return type(std::get<0>(array), std::get<1>(array),
-                RelationToSourceReference());
-  }
-  static type Copy(const ::std::tuple<ElementPointer, Size>& array) {
-    return type(std::get<0>(array), std::get<1>(array), RelationToSourceCopy());
-  }
-};
+            static const_reference ConstReference(
+                const ::std::tuple<ElementPointer, Size>& array)
+            {
+                return type(std::get<0>(array), std::get<1>(array),
+                            RelationToSourceReference());
+            }
+            static type Copy(const ::std::tuple<ElementPointer, Size>& array)
+            {
+                return type(std::get<0>(array), std::get<1>(array), RelationToSourceCopy());
+            }
+        };
 
-// The following specialization prevents the user from instantiating
-// StlContainer with a reference type.
-template <typename T>
-class StlContainerView<T&>;
+        // The following specialization prevents the user from instantiating
+        // StlContainer with a reference type.
+        template <typename T>
+        class StlContainerView<T&>;
 
-// A type transform to remove constness from the first part of a pair.
-// Pairs like that are used as the value_type of associative containers,
-// and this transform produces a similar but assignable pair.
-template <typename T>
-struct RemoveConstFromKey {
-  typedef T type;
-};
+        // A type transform to remove constness from the first part of a pair.
+        // Pairs like that are used as the value_type of associative containers,
+        // and this transform produces a similar but assignable pair.
+        template <typename T>
+        struct RemoveConstFromKey
+        {
+            using type = T;
+        };
 
-// Partially specialized to remove constness from std::pair<const K, V>.
-template <typename K, typename V>
-struct RemoveConstFromKey<std::pair<const K, V> > {
-  typedef std::pair<K, V> type;
-};
+        // Partially specialized to remove constness from std::pair<const K, V>.
+        template <typename K, typename V>
+        struct RemoveConstFromKey<std::pair<const K, V>>
+        {
+            using type = std::pair<K, V>;
+        };
 
-// Emit an assertion failure due to incorrect DoDefault() usage. Out-of-lined to
-// reduce code size.
-GTEST_API_ void IllegalDoDefault(const char* file, int line);
+        // Emit an assertion failure due to incorrect DoDefault() usage. Out-of-lined to
+        // reduce code size.
+        GTEST_API_ void IllegalDoDefault(const char* file, int line);
 
-template <typename F, typename Tuple, size_t... Idx>
-auto ApplyImpl(F&& f, Tuple&& args, std::index_sequence<Idx...>)
-    -> decltype(std::forward<F>(f)(
-        std::get<Idx>(std::forward<Tuple>(args))...)) {
-  return std::forward<F>(f)(std::get<Idx>(std::forward<Tuple>(args))...);
-}
+        template <typename F, typename Tuple, std::size_t... Idx>
+        auto ApplyImpl(F&& f, Tuple&& args, std::index_sequence<Idx...>)
+            -> decltype(std::forward<F>(f)(
+                std::get<Idx>(std::forward<Tuple>(args))...))
+        {
+            return std::forward<F>(f)(std::get<Idx>(std::forward<Tuple>(args))...);
+        }
 
-// Apply the function to a tuple of arguments.
-template <typename F, typename Tuple>
-auto Apply(F&& f, Tuple&& args) -> decltype(ApplyImpl(
-    std::forward<F>(f), std::forward<Tuple>(args),
-    std::make_index_sequence<
-        std::tuple_size_v<std::remove_reference_t<Tuple>>>())) {
-  return ApplyImpl(std::forward<F>(f), std::forward<Tuple>(args),
-                   std::make_index_sequence<
-                       std::tuple_size_v<std::remove_reference_t<Tuple>>>());
-}
+        // Apply the function to a tuple of arguments.
+        template <typename F, typename Tuple>
+        auto Apply(F&& f, Tuple&& args) -> decltype(ApplyImpl(
+            std::forward<F>(f), std::forward<Tuple>(args),
+            std::make_index_sequence<
+                std::tuple_size_v<std::remove_reference_t<Tuple>>>()))
+        {
+            return ApplyImpl(std::forward<F>(f), std::forward<Tuple>(args),
+                             std::make_index_sequence<
+                                 std::tuple_size_v<std::remove_reference_t<Tuple>>>());
+        }
 
-// Template struct Function<F>, where F must be a function type, contains
-// the following typedefs:
-//
-//   Result:               the function's return type.
-//   Arg<N>:               the type of the N-th argument, where N starts with 0.
-//   ArgumentTuple:        the tuple type consisting of all parameters of F.
-//   ArgumentMatcherTuple: the tuple type consisting of Matchers for all
-//                         parameters of F.
-//   MakeResultVoid:       the function type obtained by substituting void
-//                         for the return type of F.
-//   MakeResultIgnoredValue:
-//                         the function type obtained by substituting Something
-//                         for the return type of F.
-template <typename T>
-struct Function;
+        // Template struct Function<F>, where F must be a function type, contains
+        // the following typedefs:
+        //
+        //   Result:               the function's return type.
+        //   Arg<N>:               the type of the N-th argument, where N starts with 0.
+        //   ArgumentTuple:        the tuple type consisting of all parameters of F.
+        //   ArgumentMatcherTuple: the tuple type consisting of Matchers for all
+        //                         parameters of F.
+        //   MakeResultVoid:       the function type obtained by substituting void
+        //                         for the return type of F.
+        //   MakeResultIgnoredValue:
+        //                         the function type obtained by substituting Something
+        //                         for the return type of F.
+        template <typename T>
+        struct Function;
 
-template <typename R, typename... Args>
-struct Function<R(Args...)> {
-  using Result = R;
-  static constexpr size_t ArgumentCount = sizeof...(Args);
-  template <size_t I>
-  using Arg = ElemFromList<I, Args...>;
-  using ArgumentTuple = std::tuple<Args...>;
-  using ArgumentMatcherTuple = std::tuple<Matcher<Args>...>;
-  using MakeResultVoid = void(Args...);
-  using MakeResultIgnoredValue = IgnoredValue(Args...);
-};
+        template <typename R, typename... Args>
+        struct Function<R(Args...)>
+        {
+            using Result = R;
+            static constexpr std::size_t ArgumentCount{ sizeof...(Args) };
+            template <std::size_t I>
+            using Arg = ElemFromList<I, Args...>;
+            using ArgumentTuple = std::tuple<Args...>;
+            using ArgumentMatcherTuple = std::tuple<Matcher<Args>...>;
+            using MakeResultVoid = void(Args...);
+            using MakeResultIgnoredValue = IgnoredValue(Args...);
+        };
 
-// Workaround for MSVC error C2039: 'type': is not a member of 'std'
-// when std::tuple_element is used.
-// See: https://github.com/google/googletest/issues/3931
-// Can be replaced with std::tuple_element_t in C++14.
-template <size_t I, typename T>
-using TupleElement = std::tuple_element_t<I, T>;
+        // Workaround for MSVC error C2039: 'type': is not a member of 'std'
+        // when std::tuple_element is used.
+        // See: https://github.com/google/googletest/issues/3931
+        // Can be replaced with std::tuple_element_t in C++14.
+        template <std::size_t I, typename T>
+        using TupleElement = std::tuple_element_t<I, T>;
 
-bool Base64Unescape(const std::string& encoded, std::string* decoded);
+        bool Base64Unescape(const std::string& encoded, std::string* decoded);
 
-GTEST_DISABLE_MSC_WARNINGS_POP_()  // 4100 4805
+        GTEST_DISABLE_MSC_WARNINGS_POP_() // 4100 4805
 
-}  // namespace internal
-}  // namespace testing
+    } // namespace internal
+} // namespace testing
 
-#endif  // GOOGLEMOCK_INCLUDE_GMOCK_INTERNAL_GMOCK_INTERNAL_UTILS_H_
+#endif // GOOGLEMOCK_INCLUDE_GMOCK_INTERNAL_GMOCK_INTERNAL_UTILS_H_

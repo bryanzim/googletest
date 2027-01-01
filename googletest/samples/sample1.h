@@ -33,9 +33,9 @@
 #define GOOGLETEST_SAMPLES_SAMPLE1_H_
 
 // Returns n! (the factorial of n).  For negative n, n! is defined to be 1.
-int Factorial(int n);
+[[nodiscard]] constexpr int Factorial(const int n) noexcept;
 
 // Returns true if and only if n is a prime number.
-bool IsPrime(int n);
+[[nodiscard]] constexpr bool IsPrime(const int n) noexcept;
 
-#endif  // GOOGLETEST_SAMPLES_SAMPLE1_H_
+#endif // GOOGLETEST_SAMPLES_SAMPLE1_H_
