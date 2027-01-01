@@ -41,16 +41,6 @@ on:
         description: "Bazel toolchain config (--config=<toolchain>)"
         required: true
         type: string
-      remote_config:
-        description: "Bazel remote config (--config=<remote_config>)"
-        required: false
-        default: "remote"
-        type: string
-      container_image:
-        description: "Docker container image to run in (empty string or 'none' for host execution)"
-        required: false
-        default: ""
-        type: string
       bazel_version:
         description: "Bazel version for Bazelisk (e.g. 9.x, 8.x)"
         required: false
@@ -76,10 +66,6 @@ on:
         required: false
         default: '[0, 1]'
         type: string
-    secrets:
-      GAR_SERVICE_ACCOUNT:
-        description: "Google Cloud service account key JSON for Artifact Registry and remote cache/RBE"
-        required: false
 
 permissions:
   contents: read
@@ -88,12 +74,6 @@ jobs:
   test:
     runs-on: ${{ inputs.os }}
     name: (${{ matrix.std }}, absl=${{ matrix.absl }})
-    container:
-      image: ${{ inputs.container_image != 'none' && inputs.container_image || '' }}
-      credentials:
-        # TODO(b/582433361): Switch to Workload Identity Federation to avoid the need for secrets.
-        username: _json_key
-        password: ${{ secrets.GAR_SERVICE_ACCOUNT }}
     strategy:
       fail-fast: false  # Don't cancel all jobs if one fails.
       matrix:
@@ -123,8 +103,7 @@ jobs:
           bazelisk-cache: true
           external-cache: true
           repository-cache: true
-          google-credentials: ${{ secrets.GAR_SERVICE_ACCOUNT }}
-          bazelrc: common --config=${{ inputs.remote_config }} --config=ci
+          bazelrc: common --config=ci
 
       - name: Fetch all external dependencies
         if: ${{ !contains(inputs.extra_bazel_args, '--enable_bzlmod=false') }}
