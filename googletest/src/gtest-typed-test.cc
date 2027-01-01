@@ -27,92 +27,102 @@
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-
 #include "gtest/gtest-typed-test.h"
 
 #include "gtest/gtest.h"
 
-namespace testing {
-namespace internal {
+#include <set>
+#include <string>
+#include <vector>
 
-#if GTEST_HAS_TYPED_TEST_P
+namespace testing
+{
+    namespace internal
+    {
 
-// Skips to the first non-space char in str. Returns an empty string if str
-// contains only whitespace characters.
-static const char* SkipSpaces(const char* str) {
-  while (IsSpace(*str))
-    str++;
-  return str;
-}
+        // Skips to the first non-space char in str. Returns an empty string if str
+        // contains only whitespace characters.
+        static const char* SkipSpaces(const char* str)
+        {
+            while (IsSpace(*str))
 
-static std::vector<std::string> SplitIntoTestNames(const char* src) {
-  std::vector<std::string> name_vec;
-  src = SkipSpaces(src);
-  for (; src != nullptr; src = SkipComma(src)) {
-    name_vec.push_back(StripTrailingSpaces(GetPrefixUntilComma(src)));
-  }
-  return name_vec;
-}
+            {
+                ++str;
+            }
+            return str;
+        }
 
-// Verifies that registered_tests match the test names in
-// registered_tests_; returns registered_tests if successful, or
-// aborts the program otherwise.
-const char* TypedTestCasePState::VerifyRegisteredTestNames(
-    const char* file, int line, const char* registered_tests) {
-  typedef RegisteredTestsMap::const_iterator RegisteredTestIter;
-  registered_ = true;
+        static std::vector<std::string> SplitIntoTestNames(const char* src)
+        {
+            std::vector<std::string> name_vec;
+            src = SkipSpaces(src);
+            for (; src != nullptr; src = SkipComma(src))
+            {
+                name_vec.push_back(StripTrailingSpaces(GetPrefixUntilComma(src)));
+            }
+            return name_vec;
+        }
 
-  std::vector<std::string> name_vec = SplitIntoTestNames(registered_tests);
+        // Verifies that registered_tests match the test names in
+        // registered_tests_; returns registered_tests if successful, or
+        // aborts the program otherwise.
+        const char* TypedTestSuitePState::VerifyRegisteredTestNames(
+            const char* test_suite_name, const char* file, int line,
+            const char* registered_tests)
+        {
+            RegisterTypeParameterizedTestSuite(test_suite_name, CodeLocation(file, line));
 
-  Message errors;
+            registered_ = true;
 
-  std::set<std::string> tests;
-  for (std::vector<std::string>::const_iterator name_it = name_vec.begin();
-       name_it != name_vec.end(); ++name_it) {
-    const std::string& name = *name_it;
-    if (tests.count(name) != 0) {
-      errors << "Test " << name << " is listed more than once.\n";
-      continue;
-    }
+            const std::vector<std::string> name_vec{ SplitIntoTestNames(registered_tests) };
 
-    bool found = false;
-    for (RegisteredTestIter it = registered_tests_.begin();
-         it != registered_tests_.end();
-         ++it) {
-      if (name == it->first) {
-        found = true;
-        break;
-      }
-    }
 
-    if (found) {
-      tests.insert(name);
-    } else {
-      errors << "No test named " << name
-             << " can be found in this test case.\n";
-    }
-  }
+            Message errors;
 
-  for (RegisteredTestIter it = registered_tests_.begin();
-       it != registered_tests_.end();
-       ++it) {
-    if (tests.count(it->first) == 0) {
-      errors << "You forgot to list test " << it->first << ".\n";
-    }
-  }
+            std::set<std::string> tests;
+            for (std::vector<std::string>::const_iterator name_it = name_vec.begin();
+                 name_it != name_vec.end(); ++name_it)
+            {
+                const std::string& name{ *name_it };
 
-  const std::string& errors_str = errors.GetString();
-  if (errors_str != "") {
-    fprintf(stderr, "%s %s", FormatFileLocation(file, line).c_str(),
-            errors_str.c_str());
-    fflush(stderr);
-    posix::Abort();
-  }
+                if (tests.count(name) != 0U)
+                {
+                    errors << "Test " << name << " is listed more than once.\n";
+                    continue;
+                }
 
-  return registered_tests;
-}
+                if (TestExists(name))
+                {
+                    tests.insert(name);
+                }
+                else
+                {
+                    errors << "No test named " << name
+                           << " can be found in this test suite.\n";
+                }
+            }
 
-#endif  // GTEST_HAS_TYPED_TEST_P
+            for (const RegisteredTest* it = registered_tests_; it != nullptr;
+                 it = it->next)
+            {
+                if (tests.count(it->name) == 0U)
+                {
+                    errors << "You forgot to list test " << it->name << ".\n";
+                }
+            }
 
-}  // namespace internal
-}  // namespace testing
+            const std::string& errors_str{ errors.GetString() };
+
+            if (!errors_str.empty())
+            {
+                std::fprintf(stderr, "%s %s", FormatFileLocation(file, line).c_str(),
+                             errors_str.c_str());
+                std::fflush(stderr);
+                posix::Abort();
+            }
+
+            return registered_tests;
+        }
+
+    } // namespace internal
+} // namespace testing

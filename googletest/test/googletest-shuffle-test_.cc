@@ -27,75 +27,83 @@
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-
 // Verifies that test shuffling works.
 
 #include "gtest/gtest.h"
 
-namespace {
+#include <cstdio>
 
-using ::testing::EmptyTestEventListener;
-using ::testing::InitGoogleTest;
-using ::testing::Message;
-using ::testing::Test;
-using ::testing::TestEventListeners;
-using ::testing::TestInfo;
-using ::testing::UnitTest;
+namespace
+{
 
-// The test methods are empty, as the sole purpose of this program is
-// to print the test names before/after shuffling.
+    using ::testing::EmptyTestEventListener;
+    using ::testing::InitGoogleTest;
+    using ::testing::Test;
+    using ::testing::TestEventListeners;
+    using ::testing::TestInfo;
+    using ::testing::UnitTest;
 
-class A : public Test {};
-TEST_F(A, A) {}
-TEST_F(A, B) {}
+    // The test methods are empty, as the sole purpose of this program is
+    // to print the test names before/after shuffling.
 
-TEST(ADeathTest, A) {}
-TEST(ADeathTest, B) {}
-TEST(ADeathTest, C) {}
+    class A : public Test
+    {
+    };
+    TEST_F(A, A) {}
+    TEST_F(A, B) {}
 
-TEST(B, A) {}
-TEST(B, B) {}
-TEST(B, C) {}
-TEST(B, DISABLED_D) {}
-TEST(B, DISABLED_E) {}
+    TEST(ADeathTest, A) {}
+    TEST(ADeathTest, B) {}
+    TEST(ADeathTest, C) {}
 
-TEST(BDeathTest, A) {}
-TEST(BDeathTest, B) {}
+    TEST(B, A) {}
+    TEST(B, B) {}
+    TEST(B, C) {}
+    TEST(B, DISABLED_D) {}
+    TEST(B, DISABLED_E) {}
 
-TEST(C, A) {}
-TEST(C, B) {}
-TEST(C, C) {}
-TEST(C, DISABLED_D) {}
+    TEST(BDeathTest, A) {}
+    TEST(BDeathTest, B) {}
 
-TEST(CDeathTest, A) {}
+    TEST(C, A) {}
+    TEST(C, B) {}
+    TEST(C, C) {}
+    TEST(C, DISABLED_D) {}
 
-TEST(DISABLED_D, A) {}
-TEST(DISABLED_D, DISABLED_B) {}
+    TEST(CDeathTest, A) {}
 
-// This printer prints the full test names only, starting each test
-// iteration with a "----" marker.
-class TestNamePrinter : public EmptyTestEventListener {
- public:
-  void OnTestIterationStart(const UnitTest& /* unit_test */,
-                            int /* iteration */) override {
-    printf("----\n");
-  }
+    TEST(DISABLED_D, A) {}
+    TEST(DISABLED_D, DISABLED_B) {}
 
-  void OnTestStart(const TestInfo& test_info) override {
-    printf("%s.%s\n", test_info.test_case_name(), test_info.name());
-  }
-};
+    // This printer prints the full test names only, starting each test
+    // iteration with a "----" marker.
+    class TestNamePrinter : public EmptyTestEventListener
+    {
+    public:
+        void OnTestIterationStart(
+            [[maybe_unused]] const UnitTest& unit_test,
+            [[maybe_unused]] const int iteration) override
+        {
+            std::printf("----\n");
+        }
 
-}  // namespace
+        void OnTestStart(const TestInfo& test_info) override
+        {
+            std::printf("%s.%s\n", test_info.test_suite_name(), test_info.name());
+        }
+    };
 
-int main(int argc, char **argv) {
-  InitGoogleTest(&argc, argv);
+} // namespace
 
-  // Replaces the default printer with TestNamePrinter, which prints
-  // the test name only.
-  TestEventListeners& listeners = UnitTest::GetInstance()->listeners();
-  delete listeners.Release(listeners.default_result_printer());
-  listeners.Append(new TestNamePrinter);
+int main(int argc, char** argv)
+{
+    InitGoogleTest(&argc, argv);
 
-  return RUN_ALL_TESTS();
+    // Replaces the default printer with TestNamePrinter, which prints
+    // the test name only.
+    TestEventListeners& listeners{ UnitTest::GetInstance()->listeners() };
+    delete listeners.Release(listeners.default_result_printer());
+    listeners.Append(new TestNamePrinter);
+
+    return RUN_ALL_TESTS();
 }

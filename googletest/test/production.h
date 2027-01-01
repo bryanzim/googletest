@@ -30,25 +30,27 @@
 //
 // This is part of the unit test for gtest_prod.h.
 
-#ifndef GTEST_TEST_PRODUCTION_H_
-#define GTEST_TEST_PRODUCTION_H_
+#ifndef GOOGLETEST_TEST_PRODUCTION_H_
+#define GOOGLETEST_TEST_PRODUCTION_H_
 
 #include "gtest/gtest_prod.h"
 
-class PrivateCode {
- public:
-  // Declares a friend test that does not use a fixture.
-  FRIEND_TEST(PrivateCodeTest, CanAccessPrivateMembers);
+class PrivateCode
+{
+public:
+    // Declares a friend test that does not use a fixture.
+    FRIEND_TEST(PrivateCodeTest, CanAccessPrivateMembers);
 
-  // Declares a friend test that uses a fixture.
-  FRIEND_TEST(PrivateCodeFixtureTest, CanAccessPrivateMembers);
+    // Declares a friend test that uses a fixture.
+    FRIEND_TEST(PrivateCodeFixtureTest, CanAccessPrivateMembers);
 
-  PrivateCode();
+    explicit PrivateCode();
 
-  int x() const { return x_; }
- private:
-  void set_x(int an_x) { x_ = an_x; }
-  int x_;
+    [[nodiscard]] int x() const noexcept { return x_; }
+
+private:
+    void set_x(const int an_x) noexcept { x_ = an_x; }
+    int x_;
 };
 
-#endif  // GTEST_TEST_PRODUCTION_H_
+#endif // GOOGLETEST_TEST_PRODUCTION_H_
