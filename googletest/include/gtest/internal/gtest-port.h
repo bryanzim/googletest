@@ -2161,7 +2161,7 @@ namespace testing
 // always be available in order to detect if a pipe points to a terminal.
 #ifdef GTEST_OS_WINDOWS
 
-            using StatStruct = struct _stat;
+            using StatStruct = struct ::_stat;
 
 #ifdef GTEST_OS_WINDOWS_MOBILE
             inline int FileNo(FILE* file) { return reinterpret_cast<int>(_fileno(file)); }
@@ -2177,7 +2177,7 @@ namespace testing
 #endif // GTEST_OS_WINDOWS_MOBILE
 
 #elif defined(GTEST_OS_ESP8266)
-            using StatStruct = struct stat;
+            using StatStruct = struct ::stat;
 
             inline int FileNo(FILE* file) { return fileno(file); }
 #if GTEST_HAS_FILE_SYSTEM
@@ -2192,7 +2192,7 @@ namespace testing
 
 #else
 
-            using StatStruct = struct stat;
+            using StatStruct = struct ::stat;
 
             inline int FileNo(FILE* file) { return fileno(file); }
 #if GTEST_HAS_FILE_SYSTEM

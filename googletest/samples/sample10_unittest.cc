@@ -66,7 +66,7 @@ namespace
             std::free(block);
         }
 
-        [[nodiscard]] static constexpr int allocated() noexcept
+        [[nodiscard]] static int allocated() noexcept
         {
             return allocated_;
         }
