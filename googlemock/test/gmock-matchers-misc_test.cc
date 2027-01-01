@@ -1445,7 +1445,7 @@ namespace testing
                 void operator=(const UncopyableFoo&) = delete;
 
             private:
-                char value_;
+                [[maybe_unused]] char value_;
             };
 
             MATCHER_P(ReferencesUncopyable, variable, "") { return &arg == &variable; }

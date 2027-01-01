@@ -188,15 +188,16 @@ namespace testing
             MOCK_METHOD(fn_ptr, ReturnsFunctionPointer2, (int), ());
 
 #ifdef GTEST_OS_WINDOWS
-            MOCK_METHOD(int, CTNullary, (), (Calltype(STDMETHODCALLTYPE)));
-            MOCK_METHOD(bool, CTUnary, (int), (Calltype(STDMETHODCALLTYPE)));
+            MOCK_METHOD(int, CTNullary, (), (Calltype(STDMETHODCALLTYPE), noexcept));
+            MOCK_METHOD(bool, CTUnary, (int), (Calltype(STDMETHODCALLTYPE), noexcept));
             MOCK_METHOD(int, CTDecimal,
                         (bool b, char c, short d, int e, long f, float g, double h,
                          unsigned i, char* j, const std::string& k),
-                        (Calltype(STDMETHODCALLTYPE)));
-            MOCK_METHOD(char, CTConst, (int), (const, Calltype(STDMETHODCALLTYPE)));
+                        (Calltype(STDMETHODCALLTYPE), noexcept));
+            MOCK_METHOD(char, CTConst, (int),
+                        (const, Calltype(STDMETHODCALLTYPE), noexcept));
             MOCK_METHOD((std::map<int, std::string>), CTReturnTypeWithComma, (),
-                        (Calltype(STDMETHODCALLTYPE)));
+                        (Calltype(STDMETHODCALLTYPE), noexcept));
 #endif // GTEST_OS_WINDOWS
 
             // Test reference qualified functions.
@@ -259,6 +260,12 @@ namespace testing
             MOCK_METHOD1(ReturnsFunctionPointer2, fn_ptr(int));
 
 #ifdef GTEST_OS_WINDOWS
+#ifdef __clang__
+#pragma clang diagnostic push
+            // Legacy MOCK_METHODn macros cannot spell noexcept, while COM
+            // STDMETHOD methods are declared __declspec(nothrow).
+#pragma clang diagnostic ignored "-Wmicrosoft-exception-spec"
+#endif
             MOCK_METHOD0_WITH_CALLTYPE(STDMETHODCALLTYPE, CTNullary, int());
             MOCK_METHOD1_WITH_CALLTYPE(STDMETHODCALLTYPE, CTUnary, bool(int)); // NOLINT
             MOCK_METHOD10_WITH_CALLTYPE(STDMETHODCALLTYPE, CTDecimal,
@@ -271,6 +278,9 @@ namespace testing
             // Tests that the function return type can contain unprotected comma.
             MOCK_METHOD0_WITH_CALLTYPE(STDMETHODCALLTYPE, CTReturnTypeWithComma,
                                        std::map<int, std::string>());
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 #endif // GTEST_OS_WINDOWS
 
             // We can't mock these with the old macros, but we need to define them to make
@@ -770,11 +780,12 @@ namespace testing
             explicit MockStackWithCallType() {}
 
             MOCK_METHOD(void, Push, (const T& elem),
-                        (Calltype(STDMETHODCALLTYPE), override));
-            MOCK_METHOD(void, Pop, (), (Calltype(STDMETHODCALLTYPE), override));
-            MOCK_METHOD(int, GetSize, (), (Calltype(STDMETHODCALLTYPE), override, const));
+                        (Calltype(STDMETHODCALLTYPE), override, noexcept));
+            MOCK_METHOD(void, Pop, (), (Calltype(STDMETHODCALLTYPE), override, noexcept));
+            MOCK_METHOD(int, GetSize, (),
+                        (Calltype(STDMETHODCALLTYPE), override, const, noexcept));
             MOCK_METHOD(const T&, GetTop, (),
-                        (Calltype(STDMETHODCALLTYPE), override, const));
+                        (Calltype(STDMETHODCALLTYPE), override, const, noexcept));
 
         private:
             MockStackWithCallType(const MockStackWithCallType&) = delete;
@@ -787,10 +798,19 @@ namespace testing
         public:
             explicit LegacyMockStackWithCallType() {}
 
+#ifdef __clang__
+#pragma clang diagnostic push
+            // Legacy MOCK_METHODn macros cannot spell noexcept, while COM
+            // STDMETHOD methods are declared __declspec(nothrow).
+#pragma clang diagnostic ignored "-Wmicrosoft-exception-spec"
+#endif
             MOCK_METHOD1_T_WITH_CALLTYPE(STDMETHODCALLTYPE, Push, void(const T& elem));
             MOCK_METHOD0_T_WITH_CALLTYPE(STDMETHODCALLTYPE, Pop, void());
             MOCK_CONST_METHOD0_T_WITH_CALLTYPE(STDMETHODCALLTYPE, GetSize, int());
             MOCK_CONST_METHOD0_T_WITH_CALLTYPE(STDMETHODCALLTYPE, GetTop, const T&());
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 
         private:
             LegacyMockStackWithCallType(const LegacyMockStackWithCallType&) = delete;

@@ -41,6 +41,10 @@ macro(fix_default_compiler_settings_)
       # turned off (/EHs-c- flag). Where required, exceptions are explicitly
       # re-enabled using the cxx_exception_flags variable.
       string(REGEX REPLACE "([/-])EHsc" "" ${flag_var} "${${flag_var}}")
+
+      # Prevent D9025 warning for targets that disable RTTI (/GR-). Where
+      # required, RTTI is explicitly re-enabled using cxx_default.
+      string(REGEX REPLACE "([/-])GR " "" ${flag_var} "${${flag_var}}")
     endforeach()
   endif()
 endmacro()
@@ -125,9 +129,18 @@ macro(config_compiler_and_linker)
     # Suppress "unreachable code" warning,
     # https://stackoverflow.com/questions/3232669 explains the issue.
     set(cxx_base_flags "${cxx_base_flags} -wd4702")
+    # Extra MSVC warnings that catch conversion, switch, and virtual-override bugs.
+    set(cxx_base_flags "${cxx_base_flags} /w14242 /w14254 /w14263 /w14265 /w14287 /w14296")
+    set(cxx_base_flags "${cxx_base_flags} /w14311 /w14545 /w14546 /w14547 /w14549 /w14555")
+    set(cxx_base_flags "${cxx_base_flags} /w14619 /w14826 /w14905 /w14906 /w14928")
     # Ensure MSVC treats source files as UTF-8 encoded.
     if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
       set(cxx_base_flags "${cxx_base_flags} -utf-8")
+    endif()
+    if (CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+      # clang-cl maps -Wall to /Wall, which enables -Weverything. /W4 already
+      # turns on Clang -Wall and -Wextra, so add only the extra checks.
+      set(cxx_base_flags "${cxx_base_flags} -Wshadow -Wundef -Wconversion")
     endif()
     if (CMAKE_CXX_COMPILER_ID STREQUAL "IntelLLVM")
       set(cxx_base_flags "${cxx_base_flags} /fp:precise -Wno-inconsistent-missing-override -Wno-microsoft-exception-spec -Wno-unused-function -Wno-unused-but-set-variable")
@@ -171,8 +184,13 @@ macro(config_compiler_and_linker)
   set(cxx_exception "${cxx_base_flags} ${cxx_exception_flags}")
   set(cxx_no_exception
     "${CMAKE_CXX_FLAGS} ${cxx_base_flags} ${cxx_no_exception_flags}")
-  set(cxx_default "${cxx_exception}")
-  set(cxx_no_rtti "${cxx_default} ${cxx_no_rtti_flags}")
+  if (MSVC)
+    set(cxx_default "${cxx_exception} -GR")
+    set(cxx_no_rtti "${cxx_exception} ${cxx_no_rtti_flags}")
+  else()
+    set(cxx_default "${cxx_exception}")
+    set(cxx_no_rtti "${cxx_default} ${cxx_no_rtti_flags}")
+  endif()
 
   # For building the gtest libraries.
   set(cxx_strict "${cxx_default} ${cxx_strict_flags}")
