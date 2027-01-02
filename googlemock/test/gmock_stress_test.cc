@@ -171,7 +171,7 @@ namespace testing
             Sequence s1, s2;
 
             {
-                InSequence dummy;
+                InSequence sequence;
                 EXPECT_CALL(foo, Bar(0));
                 EXPECT_CALL(foo, Bar(1)).InSequence(s1, s2);
             }
@@ -183,7 +183,7 @@ namespace testing
             EXPECT_CALL(foo, Bar(3)).Times(2 * kRepeat).InSequence(s2);
 
             {
-                InSequence dummy;
+                InSequence sequence;
                 EXPECT_CALL(foo, Bar(2)).InSequence(s1, s2);
                 EXPECT_CALL(foo, Bar(4));
             }
